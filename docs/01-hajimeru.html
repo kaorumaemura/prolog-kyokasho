@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>はじめる — やさしい Prolog</title><meta name="description" content="入れ方と、最初の質問"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html" aria-current=page><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html" aria-current=page><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　1 章</p><h1>はじめる</h1>
+<p>ふつうのプログラムには「やり方」を書きます。Prolog（プロログ）には「知っていること」を書きます。あとは質問すれば、答えを Prolog がさがします。</p>
+<p>この章では、道具を入れて、最初の質問をするところまで進みます。</p>
+<h2>道具を入れる</h2>
+<p>この教科書では <strong>SWI-Prolog</strong> を使います。無料で、Linux・Windows・Mac で動きます。Debian や MX Linux なら、つぎの 1 行で入ります。</p>
+<pre class="sh" tabindex="0"><code>sudo apt install swi-prolog</code></pre>
+<p>ほかのパソコンでは、<a href="https://www.swi-prolog.org/Download.html">SWI-Prolog のページ</a>から入れます。</p>
+<h2>ファイルに書く</h2>
+<p>好きなエディターで、<code>rei.pl</code> という名前のファイルを作ります。中身はこれだけです。</p>
+<pre class="prolog" tabindex="0"><code>suki(taro, ramen).
+suki(taro, soba).
+suki(hanako, ramen).</code></pre>
+<p>「太郎はラーメンが好き」「太郎はそばが好き」「花子はラーメンが好き」のつもりです。行の最後の <code>.</code>（ピリオド）を忘れないでください。いちばん多いまちがいです。</p>
+<h2>起動して聞く</h2>
+<p>ファイルのあるフォルダで、つぎのように起動します。</p>
+<pre class="sh" tabindex="0"><code>swipl rei.pl</code></pre>
+<p><code>?- </code> が出たら、質問できます。<code>?- </code> は Prolog が出すので、打つのはそのうしろだけです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>suki(hanako, ramen).</b>
+true.
+<i>?- </i><b>suki(hanako, soba).</b>
+false.
+<i>?- </i><b>suki(taro, X).</b>
+X = ramen <b>;</b>
+X = soba.</pre>
+<ul><li><code>true</code> は「はい」、<code>false</code> は「いいえ」です</li><li><code>X</code> には「何が入るか」の答えが出ました</li><li>1 つ目の答えで止まったら、<code>;</code> を押すと、つぎの答えが出ます。もういらないときは Enter を押します</li><li>ほかの答えが残っているのに Enter で終わったときは、<code>X = ramen .</code> のように、<code>.</code> の前にすき間があきます</li></ul>
+<p>本物の画面では、<code>?- </code> の前に <code>1 ?- </code> のような番号が付くことがあります。質問の番号なので、気にしなくて大丈夫です。</p>
+<h2>直す、終わる</h2>
+<div class="scroll"><table><thead><tr><th scope="col">すること</th><th scope="col">打つもの</th></tr></thead><tbody><tr><td>ファイルを直したあと、読みなおす</td><td><code>make.</code></td></tr><tr><td>前の質問を出す</td><td>↑ キー</td></tr><tr><td>動きを止める</td><td><code>Ctrl-C</code> のあと <code>a</code></td></tr><tr><td>終わる</td><td><code>halt.</code></td></tr></tbody></table></div>
+<p><code>?- </code> のうしろに <code>suki(ken, curry).</code> と打っても、おぼえてくれません。それは<strong>質問</strong>になります。おぼえさせたいことは、ファイルに書きます。</p>
+<h2>この教科書の箱</h2>
+<ul><li>白い箱は、ファイルに書くプログラムです。同じ章の箱は、1 つのファイルに順に足していきます</li><li>黒い箱は、画面です。太い字が、自分で打つところです</li><li>黒い箱の答えは、全部 SWI-Prolog 9.2.9 で本当に動かしたものです。エラーのうしろに続く細かい行だけ、省きました</li><li>章のプログラムは、章の終わりからまとめて保存できます</li></ul>
+<h2>日本語でも書ける</h2>
+<p>名前には漢字やかなも使えます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X = 那覇.</b>
+X = 那覇.
+<i>?- </i><b>atom_length(ラーメン, N).</b>
+N = 4.</pre>
+<p>この教科書では、入力を切りかえなくてすむように、ローマ字で書きます。</p>
+<h2>練習</h2>
+<ol><li><code>rei.pl</code> に「健はカレーが好き」を足して、読みなおしてください</li><li>「カレーが好きなのはだれ？」と聞いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><p>ファイルに 1 行足して、<code>make.</code> と打ちます。</p>
+<pre class="prolog" tabindex="0"><code>suki(ken, curry).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>suki(X, curry).</b>
+X = ken.</pre></details><p class="save"><a class="btn" href="rei/01-hajimeru.pl" download>この章のプログラムを保存する</a></p><div class="pn"><span></span><a class="tsugi" href="02-jijitsu.html"><small>つぎの章</small>事実と質問</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

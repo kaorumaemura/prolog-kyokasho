@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>否定 — やさしい Prolog</title><meta name="description" content="「〜でない」の本当の意味"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html" aria-current=page><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html" aria-current=page><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">道具　11 章</p><h1>否定</h1>
+<p>「〜でない」は、<code>\+</code> と書きます。便利ですが、ふつうの言葉の「〜でない」とは、少しちがいます。</p>
+<h2>「見つからない」という意味</h2>
+<pre class="prolog" tabindex="0"><code>hito(taro).
+hito(hanako).
+hito(ken).
+
+odoreru(taro, waltz).
+odoreru(taro, rumba).
+odoreru(hanako, waltz).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>\+ odoreru(ken, waltz).</b>
+true.
+<i>?- </i><b>\+ odoreru(taro, waltz).</b>
+false.</pre>
+<p><code>\+ G</code> は、G をためしてみて、<strong>答えが 1 つも見つからなければ成功</strong>します。1 つでも見つかれば失敗です。</p>
+<p>「健はワルツをおどれない」と書いてあるわけではありません。「おどれると言える材料がない」だけです。書いてないことは、ないとみなす。これを<strong>閉世界仮説</strong>（へいせかいかせつ）といいます。</p>
+<p>電車の時刻表を思い出してください。10 時 7 分の電車が書いてなければ、「その電車はない」と読みます。時刻表は全部書いてあるはずだからです。<code>\+</code> を使ってよいのは、こういうときです。</p>
+<h2>順番で答えが変わる</h2>
+<p>「まだ何もおどれない人」をさがします。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hito(X), \+ odoreru(X, _).</b>
+X = ken.
+<i>?- </i><b>\+ odoreru(X, _), hito(X).</b>
+false.</pre>
+<p>順番を変えただけで、答えが変わりました。</p>
+<ul><li>1 つ目: X を 1 人に決めてから、「<strong>その人が</strong>おどれるものはないか」を調べる</li><li>2 つ目: X がまだ空なので、「<strong>だれかが</strong>何かをおどれるか」を調べる。おどれる人がいるので、失敗する</li></ul>
+<p><code>\+</code> は、変数に中身を入れません。だから「おどれない X」を<strong>さがす</strong>ことはできず、<strong>調べる</strong>ことだけができます。</p>
+<p><strong><code>\+</code> の中の変数は、先に決めておく。</strong> これがいちばん大切な決まりです。（<code>_</code> のように、その場かぎりで「何でも」という意味のものは、そのままで大丈夫です。）</p>
+<h2>「ちがう」にも、順番がある</h2>
+<p><code>\=</code> は「同じ形にできない」という意味で、これも <code>\+</code> の仲間です。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X \= taro, X = hanako.</b>
+false.
+<i>?- </i><b>X = hanako, X \= taro.</b>
+X = hanako.
+<i>?- </i><b>dif(X, taro), X = hanako.</b>
+X = hanako.</pre>
+<p>1 つ目では、X がまだ空です。空の変数は何とでも合うので、「ちがう」とは言えず、失敗しました。</p>
+<p><code>dif(X, Y)</code> なら、順番を気にしなくてすみます。「この先、同じになってはいけない」とおぼえておいて、決まったときに調べてくれます。</p>
+<h2>「全部」を言う</h2>
+<p>「全部のワルツの人が、ルンバもおどれるか」は、「ワルツをおどれるのに、ルンバをおどれない人は、<strong>いない</strong>」と言いかえます。</p>
+<pre class="prolog" tabindex="0"><code>minna(A, B) :- \+ ( odoreru(X, A), \+ odoreru(X, B) ).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>minna(waltz, rumba).</b>
+false.
+<i>?- </i><b>minna(rumba, waltz).</b>
+true.</pre>
+<p>2 重の否定は読みにくいので、<code>forall(A, B)</code>（A である全部で、B が成り立つ）が用意されています。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>forall(odoreru(X, rumba), odoreru(X, waltz)).</b>
+true.
+<i>?- </i><b>forall(odoreru(X, salsa), odoreru(X, waltz)).</b>
+true.</pre>
+<p>2 つ目は、サルサをおどれる人が 1 人もいないのに <code>true</code> です。「反対の例が見つからない」からです。</p>
+<h2>ふだんは〜、でも例外は〜</h2>
+<p>否定を使うと、「ふつうはこう。ただし、例外はちがう」が書けます。</p>
+<pre class="prolog" tabindex="0"><code>yasumi(getsu, kaikan).        <span class=memo>% 会館は、月曜が休み</span>
+rinji(getsu, kaikan).         <span class=memo>% でも今週の月曜は、特別に開く</span>
+
+aiteiru(D, Basho) :- member(D, [getsu, ka, sui]), rinji(D, Basho).
+aiteiru(D, Basho) :- member(D, [getsu, ka, sui]), \+ rinji(D, Basho), \+ yasumi(D, Basho).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>findall(D, aiteiru(D, kaikan), L).</b>
+L = [getsu, ka, sui].</pre>
+<p>例外を事実で足すだけで、答えが変わります。規則は書きかえていません。</p>
+<h2>練習</h2>
+<ol><li><code>hitotsu_dake(X)</code>（1 つの種目だけをおどれる人）を書いてください</li><li>リスト A にあって、リスト B にないものを集める <code>nozoku(A, B, C)</code> を書いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>hitotsu_dake(X) :- odoreru(X, S), \+ ( odoreru(X, T), T \= S ).
+
+nozoku([], _, []).
+nozoku([H|T], B, C) :- memberchk(H, B), nozoku(T, B, C).
+nozoku([H|T], B, [H|C]) :- \+ memberchk(H, B), nozoku(T, B, C).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hitotsu_dake(X).</b>
+X = hanako.
+<i>?- </i><b>nozoku([1, 2, 3, 4], [2, 4], C).</b>
+C = [1, 3] .</pre>
+<p><code>T \= S</code> を呼ぶときには、T も S も、もう決まっています。</p></details><p class="save"><a class="btn" href="rei/11-hitei.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="10-cut.html"><small>前の章</small>カット</a><a class="tsugi" href="12-atsumeru.html"><small>つぎの章</small>答えを集める</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

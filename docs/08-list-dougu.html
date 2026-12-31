@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リストの道具 — やさしい Prolog</title><meta name="description" content="つなぐ・分ける・ためる"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html" aria-current=page><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html" aria-current=page><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　8 章</p><h1>リストの道具</h1>
+<p>前の章の述語の多くは、はじめから用意されています。ここでは道具の使い方と、「ためながら進む」書き方を学びます。</p>
+<h2>いちばん便利な <code>append</code></h2>
+<p><code>append(A, B, C)</code> は「A と B をつなぐと C」です。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>append([1, 2], [3], L).</b>
+L = [1, 2, 3].
+<i>?- </i><b>append(A, B, [1, 2]).</b>
+A = [],
+B = [1, 2] <b>;</b>
+A = [1],
+B = [2] <b>;</b>
+A = [1, 2],
+B = [] <b>;</b>
+false.</pre>
+<p>2 つ目は、<code>[1, 2]</code> の<strong>分け方を全部</strong>出しています。この使い方を知ると、いろいろなことが 1 行で書けます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>append(Mae, [tango|Ato], [waltz, tango, rumba]).</b>
+Mae = [waltz],
+Ato = [rumba] .
+<i>?- </i><b>append(_, [X], [waltz, tango, rumba]).</b>
+X = rumba .
+<i>?- </i><b>append(_, [X, Y|_], [waltz, tango, rumba]).</b>
+X = waltz,
+Y = tango <b>;</b>
+X = tango,
+Y = rumba .</pre>
+<p>順に「タンゴの前とあと」「最後の 1 つ」「となりどうし」です。リストの形を絵にかくように書けば、Prolog がさがします。</p>
+<p>中身は、たった 2 行です。自分で作ると、こうなります。</p>
+<pre class="prolog" tabindex="0"><code>tsunagu([], L, L).
+tsunagu([H|T], L, [H|R]) :- tsunagu(T, L, R).</code></pre>
+<p>6 章の <code>tasu</code> とくらべてください。形がまったく同じです。</p>
+<h2>よく使う道具</h2>
+<div class="scroll"><table><thead><tr><th scope="col">述語</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>member(X, L)</code></td><td>X が L に入っている</td></tr><tr><td><code>memberchk(X, L)</code></td><td>同じ。1 つ見つけたら終わり</td></tr><tr><td><code>length(L, N)</code></td><td>個数が N</td></tr><tr><td><code>append(A, B, C)</code></td><td>つなぐ・分ける</td></tr><tr><td><code>select(X, L, R)</code></td><td>L から X を 1 つ取ると、残りが R</td></tr><tr><td><code>permutation(L, P)</code></td><td>P は L の並べかえ</td></tr><tr><td><code>reverse(L, R)</code></td><td>逆に並べる</td></tr><tr><td><code>nth1(N, L, X)</code></td><td>N 番目が X（1 から数える）</td></tr><tr><td><code>last(L, X)</code></td><td>最後が X</td></tr><tr><td><code>msort(L, S)</code></td><td>小さい順に並べる</td></tr><tr><td><code>sort(L, S)</code></td><td>小さい順に並べ、同じものは 1 つにする</td></tr><tr><td><code>sum_list(L, S)</code>・<code>max_list(L, M)</code></td><td>合計・いちばん大きい数</td></tr><tr><td><code>numlist(A, B, L)</code></td><td>A から B までの整数のリスト</td></tr></tbody></table></div>
+<pre class="gamen" tabindex="0"><i>?- </i><b>select(b, [a, b, c], R).</b>
+R = [a, c] .
+<i>?- </i><b>select(X, [a, b], R).</b>
+X = a,
+R = [b] <b>;</b>
+X = b,
+R = [a].
+<i>?- </i><b>msort([3, 1, 2, 3], M), sort([3, 1, 2, 3], S).</b>
+M = [1, 2, 3, 3],
+S = [1, 2, 3].
+<i>?- </i><b>length(L, 2).</b>
+L = [_, _].</pre>
+<p>最後の質問では、「中身は分からないが、2 個のリスト」ができました。<code>_</code> で始まる名前は、まだ決まっていない変数です。数字の部分は、動かすたびに変わります。</p>
+<h2>ためながら進む</h2>
+<p>リストを逆に並べます。はじめに思いつくのは、こうです。</p>
+<pre class="prolog" tabindex="0"><code>gyaku1([], []).
+gyaku1([H|T], R) :- gyaku1(T, S), append(S, [H], R).</code></pre>
+<p>正しく動きますが、<code>append</code> が毎回、はじめから最後までたどります。長いリストでは、とてもおそくなります。</p>
+<p>そこで、「<strong>ここまでにできた分</strong>」を入れる引数を 1 つ足します。</p>
+<pre class="prolog" tabindex="0"><code>gyaku(L, R) :- gyaku(L, [], R).
+
+gyaku([], R, R).
+gyaku([H|T], Tame, R) :- gyaku(T, [H|Tame], R).</code></pre>
+<p>引数が 2 つの <code>gyaku/2</code> と、3 つの <code>gyaku/3</code> は、名前が同じでも別の述語です。</p>
+<div class="scroll"><table><thead><tr><th scope="col">残り</th><th scope="col">ためた分</th></tr></thead><tbody><tr><td><code>[a,b,c]</code></td><td><code>[]</code></td></tr><tr><td><code>[b,c]</code></td><td><code>[a]</code></td></tr><tr><td><code>[c]</code></td><td><code>[b,a]</code></td></tr><tr><td><code>[]</code></td><td><code>[c,b,a]</code></td></tr></tbody></table></div>
+<p>残りが空になったとき、ためた分が答えです。この引数を<strong>アキュムレーター</strong>（ためるもの）といいます。</p>
+<p>どのくらいちがうか、<code>statistics</code> で「推論の回数」を数えてみます。</p>
+<pre class="prolog" tabindex="0"><code>kaisuu(G, N) :-
+    statistics(inferences, A),
+    call(G),
+    statistics(inferences, B),
+    N is B - A.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>numlist(1, 1000, L), kaisuu(gyaku1(L, _), N1), kaisuu(gyaku(L, _), N2).</b>
+L = [1, 2, 3, 4, 5, 6, 7, 8, 9|...],
+N1 = 501641,
+N2 = 1003.</pre>
+<p>1000 個で、およそ 500 倍のちがいです。長いリストは、画面では <code>...</code> と短く書かれます。中身がなくなったわけではありません。</p>
+<h2>練習</h2>
+<ol><li><code>append</code> を使って、<code>mannaka(L, X)</code>（最初と最後ではないものが X）を 1 行で書いてください</li><li><code>kaibun(L)</code>（前から読んでも、うしろから読んでも同じ）を書いてください</li><li>ためる引数を使って、<code>goukei(L, S)</code>（合計）を書いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>mannaka(L, X) :- append([_|_], [X, _|_], L).
+
+kaibun(L) :- reverse(L, L).
+
+goukei(L, S) :- goukei(L, 0, S).
+goukei([], S, S).
+goukei([H|T], S0, S) :- S1 is S0 + H, goukei(T, S1, S).</code></pre>
+<p><code>[_|_]</code> は「1 つ以上あるリスト」という形です。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>mannaka([a, b, c, d], X).</b>
+X = b <b>;</b>
+X = c <b>;</b>
+false.
+<i>?- </i><b>kaibun([to, ma, to]).</b>
+true.
+<i>?- </i><b>kaibun([ra, me, n]).</b>
+false.
+<i>?- </i><b>kaibun([ta, ke, ya, bu, ya, ke, ta]).</b>
+true.
+<i>?- </i><b>goukei([900, 700, 850], S).</b>
+S = 2450.</pre></details><p class="save"><a class="btn" href="rei/08-list-dougu.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="07-list.html"><small>前の章</small>リスト</a><a class="tsugi" href="09-keisan.html"><small>つぎの章</small>計算</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文を読む — やさしい Prolog</title><meta name="description" content="命令の文と、計算の式"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html" aria-current=page><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html" aria-current=page><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">応用　20 章</p><h1>文を読む</h1>
+<p>文の形を規則で書くと、それがそのまま、文を読むプログラムになります。<code>--&gt;</code> という書き方を使います。<strong>DCG</strong>（文法の規則）といいます。</p>
+<h2>命令の文を読む</h2>
+<p>LED を動かす命令を、単語のリストで表します。<code>[aka, wo, tsukete]</code> は「赤をつけて」です。</p>
+<pre class="prolog" tabindex="0"><code>meirei --&gt; iro, [wo], dousa.
+
+iro --&gt; [aka].
+iro --&gt; [ao].
+iro --&gt; [midori].
+
+dousa --&gt; [tsukete].
+dousa --&gt; [keshite].</code></pre>
+<p>「命令は、色と『を』と動作でできている」と読みます。<code>[wo]</code> は、その単語そのものです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>phrase(meirei, [aka, wo, tsukete]).</b>
+true.
+<i>?- </i><b>phrase(meirei, [aka, tsukete]).</b>
+false.
+<i>?- </i><b>phrase(meirei, L).</b>
+L = [aka, wo, tsukete] <b>;</b>
+L = [aka, wo, keshite] .</pre>
+<p><code>phrase(形, リスト)</code> で、リストがその形かどうかを調べます。3 つ目では、逆に、<strong>文を作らせました</strong>。</p>
+<h2>意味を取り出す</h2>
+<p>引数を付けると、読んだ文の意味を持ち帰れます。</p>
+<pre class="prolog" tabindex="0"><code>meirei(M) --&gt; mono(X), [wo], suru(X, M).
+meirei(ato(A, B)) --&gt; mono(X), [wo], suru(X, A), [sorekara], meirei(B).
+
+mono(X) --&gt; [X], { led(X) }.
+mono(zenbu) --&gt; [zenbu].
+
+suru(X, on(X))  --&gt; [tsukete].
+suru(X, off(X)) --&gt; [keshite].
+suru(X, tenmetsu(X, N)) --&gt; [N], { integer(N) }, [kai, tenmetsu].
+
+led(aka).
+led(ao).
+led(midori).</code></pre>
+<p><code>{ … }</code> の中は、ふつうの Prolog です。単語を読まずに、条件だけを調べます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>phrase(meirei(M), [aka, wo, 3, kai, tenmetsu]).</b>
+M = tenmetsu(aka, 3) .
+<i>?- </i><b>phrase(meirei(M), [zenbu, wo, keshite, sorekara, ao, wo, tsukete]).</b>
+M = ato(off(zenbu), on(ao)) .
+<i>?- </i><b>phrase(meirei(M), [kiiro, wo, tsukete]).</b>
+false.</pre>
+<p><code>on(aka)</code> のような項になれば、あとは、それを見て動くプログラムを書くだけです。</p>
+<h2>式を読んで計算する</h2>
+<p>今度は、文字の並び <code>"12+3*4"</code> を読みます。かけ算とわり算を、先に計算します。</p>
+<pre class="prolog" tabindex="0"><code>:- use_module(library(dcg/basics)).
+
+shiki(V) --&gt; kou(A), shiki_tsuzuki(A, V).
+
+shiki_tsuzuki(A, V) --&gt; "+", !, kou(B), { C is A + B }, shiki_tsuzuki(C, V).
+shiki_tsuzuki(A, V) --&gt; "-", !, kou(B), { C is A - B }, shiki_tsuzuki(C, V).
+shiki_tsuzuki(V, V) --&gt; [].
+
+kou(V) --&gt; atai(A), kou_tsuzuki(A, V).
+
+kou_tsuzuki(A, V) --&gt; "*", !, atai(B), { C is A * B }, kou_tsuzuki(C, V).
+kou_tsuzuki(A, V) --&gt; "/", !, atai(B), { C is A / B }, kou_tsuzuki(C, V).
+kou_tsuzuki(V, V) --&gt; [].
+
+atai(V) --&gt; "(", !, shiki(V), ")".
+atai(V) --&gt; integer(V).
+
+keisan(Moji, V) :- string_codes(Moji, L), phrase(shiki(V), L).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>keisan("12+3*4", V).</b>
+V = 24.
+<i>?- </i><b>keisan("(12+3)*4", V).</b>
+V = 60.
+<i>?- </i><b>keisan("10-3-2", V).</b>
+V = 5.
+<i>?- </i><b>keisan("10-", V).</b>
+false.</pre>
+<ul><li><code>integer(V)</code> は、<code>dcg/basics</code> にある、整数を読む部品です</li><li>「ここまでの答え」を A に持って進むので、<code>10-3-2</code> は左から計算されて 5 になります</li><li>かっこの中は <code>shiki</code> にもどるので、何重でも読めます</li></ul>
+<h2>しくみ</h2>
+<p><code>--&gt;</code> は、読みこむときに、ふつうの規則に書きかえられます。引数が 2 つふえます。「<strong>読む前の残り</strong>」と「<strong>読んだあとの残り</strong>」です。</p>
+<pre class="text" tabindex="0"><code>meirei --&gt; iro, [wo], dousa.
+
+meirei(S0, S) :- iro(S0, S1), S1 = [wo|S2], dousa(S2, S).</code></pre>
+<p><code>iro</code> が読んだ残りを <code>[wo]</code> に、その残りを <code>dousa</code> にわたします。つなぎなおす <code>append</code> がいらないので、速く動きます。</p>
+<h2>練習</h2>
+<ol><li>「1 時間 30 分」を分にします。<code>[1, jikan, 30, pun]</code> を読んで 90 を返す <code>jikan(M)</code> を書いてください。<code>[2, jikan]</code> や <code>[45, pun]</code> も読めるようにします</li><li><code>keisan</code> に、余り <code>%</code> を足してください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><p>2 は、<code>kou_tsuzuki</code> に 1 行足します。<code>"*"</code> の行のすぐ下に書きます。</p>
+<pre class="text" tabindex="0"><code>kou_tsuzuki(A, V) --&gt; "%", !, atai(B), { C is A mod B }, kou_tsuzuki(C, V).</code></pre>
+<p>1 は、つぎのとおりです。</p>
+<pre class="prolog" tabindex="0"><code>jikan(M) --&gt; kazu(H), [jikan], kazu(P), [pun], { M is H * 60 + P }.
+jikan(M) --&gt; kazu(H), [jikan], { M is H * 60 }.
+jikan(M) --&gt; kazu(M), [pun].
+
+kazu(N) --&gt; [N], { integer(N) }.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>phrase(jikan(M), [1, jikan, 30, pun]).</b>
+M = 90 .
+<i>?- </i><b>phrase(jikan(M), [2, jikan]).</b>
+M = 120 .</pre></details><p class="save"><a class="btn" href="rei/20-bun.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="19-seiyaku.html"><small>前の章</small>制約で解く</a><a class="tsugi" href="21-senmonka.html"><small>つぎの章</small>小さな専門家</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

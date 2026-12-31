@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>規則 — やさしい Prolog</title><meta name="description" content="「もし〜なら」で、答えをふやす"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html" aria-current=page><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html" aria-current=page><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　3 章</p><h1>規則</h1>
+<p>全部を事実で書かなくても、「こうならば、こう」と書いておけば、Prolog が考えて答えます。それが<strong>規則</strong>です。</p>
+<h2>規則を書く</h2>
+<p>ある家族です。<code>oya(X, Y)</code> は「X は Y の親」と読みます。</p>
+<figure class="zu"><svg viewBox="0 0 540 306" style="max-width:540px" role="img" aria-label="梅の子が一郎と夏。一郎の子が太郎と雪。夏の子が健。太郎の子が花"><path class="sen" d="M300 54V74H180V94"/><path class="sen" d="M300 54V74H420V94"/><path class="sen" d="M180 134V154H110V174"/><path class="sen" d="M180 134V154H250V174"/><path class="sen" d="M420 134V154H420V174"/><path class="sen" d="M110 214V234H110V254"/><rect class="hako" x="242" y="14" width="116" height="40" rx="6"/><text x="300" y="39">梅 ume</text><rect class="hako" x="122" y="94" width="116" height="40" rx="6"/><text x="180" y="119">一郎 ichiro</text><rect class="hako" x="362" y="94" width="116" height="40" rx="6"/><text x="420" y="119">夏 natsu</text><rect class="hako" x="52" y="174" width="116" height="40" rx="6"/><text x="110" y="199">太郎 taro</text><rect class="hako" x="192" y="174" width="116" height="40" rx="6"/><text x="250" y="199">雪 yuki</text><rect class="hako" x="362" y="174" width="116" height="40" rx="6"/><text x="420" y="199">健 ken</text><rect class="hako" x="52" y="254" width="116" height="40" rx="6"/><text x="110" y="279">花 hana</text></svg><figcaption>線は、上が親、下が子ども</figcaption></figure>
+<pre class="prolog" tabindex="0"><code>oya(ume, ichiro).
+oya(ume, natsu).
+oya(ichiro, taro).
+oya(ichiro, yuki).
+oya(natsu, ken).
+oya(taro, hana).
+
+sofubo(X, Z) :- oya(X, Y), oya(Y, Z).</code></pre>
+<p>最後の行が規則です。<code>:-</code> は「もし」と読みます。</p>
+<p>「X は Z の祖父母。<strong>もし</strong>、X が Y の親で、<strong>かつ</strong> Y が Z の親ならば。」</p>
+<p><code>:-</code> の左を<strong>頭</strong>（あたま）、右を<strong>体</strong>（からだ）といいます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>sofubo(ichiro, hana).</b>
+true .
+<i>?- </i><b>sofubo(ume, X).</b>
+X = taro <b>;</b>
+X = yuki <b>;</b>
+X = ken.</pre>
+<p>「一郎は花の祖父母」とは、どこにも書いていません。規則から出てきた答えです。</p>
+<h2>変数は、規則ごとに別のもの</h2>
+<p>規則の中の <code>X</code> は、その規則の中だけで通じる名前です。となりの規則の <code>X</code> とは関係ありません。頭に出てこない <code>Y</code> は、「そういう Y が<strong>だれか 1 人いれば</strong>」という意味になります。</p>
+<h2>「ちがう」を足す</h2>
+<p>同じ親を持つ 2 人は、きょうだいです。</p>
+<pre class="prolog" tabindex="0"><code>kyodai0(X, Y) :- oya(P, X), oya(P, Y).
+kyodai(X, Y)  :- oya(P, X), oya(P, Y), X \= Y.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kyodai0(taro, X).</b>
+X = taro <b>;</b>
+X = yuki.
+<i>?- </i><b>kyodai(taro, X).</b>
+X = yuki.</pre>
+<p><code>kyodai0</code> では「太郎は太郎のきょうだい」になりました。<code>X \= Y</code>（X と Y はちがう）を足すと直ります。<code>\=</code> は、X と Y が決まったあとの<strong>最後</strong>に書きます。</p>
+<h2>「または」は、規則を分ける</h2>
+<p>同じ頭の規則を、いくつ書いてもかまいません。上から順にためします。</p>
+<pre class="prolog" tabindex="0"><code>otona(ume).
+otona(ichiro).
+otona(natsu).
+otona(taro).
+
+kodomo(yuki).
+kodomo(ken).
+kodomo(hana).
+
+ryokin(X, 1000) :- otona(X).
+ryokin(X, 500)  :- kodomo(X).</code></pre>
+<p>「大人は 1000 円。子どもは 500 円」という規則です。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>ryokin(taro, N).</b>
+N = 1000 <b>;</b>
+false.
+<i>?- </i><b>ryokin(hana, N).</b>
+N = 500.</pre>
+<h2>規則を部品にする</h2>
+<p>作った規則は、つぎの規則の部品になります。</p>
+<pre class="prolog" tabindex="0"><code>oji_oba(X, Y) :- kyodai(X, P), oya(P, Y).
+itoko(X, Y)   :- oya(P, X), oya(Q, Y), kyodai(P, Q).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>oji_oba(natsu, X).</b>
+X = taro <b>;</b>
+X = yuki .
+<i>?- </i><b>itoko(ken, X).</b>
+X = taro <b>;</b>
+X = yuki .</pre>
+<p>「いとこ」は、「親どうしが、きょうだい」です。言葉で説明できれば、ほとんどそのまま規則になります。</p>
+<p>「〜でない」は <code>\+</code> と書きます。たとえば <code>\+ otona(X)</code> は「X は大人でない」です。くわしくは <a href="11-hitei.html">11 章</a>で学びます。</p>
+<h2>練習</h2>
+<ol><li><code>mago(X, Y)</code>（X は Y の孫）を書いてください</li><li><code>kodomo_iru(X)</code>（X には子どもがいる）を書いてください</li><li><code>hitorikko(X)</code>（X は、きょうだいのいない子）を書いて、だれか聞いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>mago(X, Y) :- sofubo(Y, X).
+kodomo_iru(X) :- oya(X, _).
+hitorikko(X) :- oya(_, X), \+ kyodai(X, _).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>mago(X, ume).</b>
+X = taro <b>;</b>
+X = yuki <b>;</b>
+X = ken.
+<i>?- </i><b>kodomo_iru(hana).</b>
+false.
+<i>?- </i><b>hitorikko(X).</b>
+X = ken <b>;</b>
+X = hana.</pre></details><p class="save"><a class="btn" href="rei/03-kisoku.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="02-jijitsu.html"><small>前の章</small>事実と質問</a><a class="tsugi" href="04-tanitsuka.html"><small>つぎの章</small>項と単一化</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>まちがいを見つける — やさしい Prolog</title><meta name="description" content="エラーの読み方と、答え合わせ"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html" aria-current=page><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html" aria-current=page><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">道具　15 章</p><h1>まちがいを見つける</h1>
+<p>プログラムは、書く時間より、直す時間の方が長いものです。直し方にも、こつがあります。</p>
+<h2>まちがいは 3 種類</h2>
+<div class="scroll"><table><thead><tr><th scope="col">起きること</th><th scope="col">意味</th><th scope="col">まず見るところ</th></tr></thead><tbody><tr><td><code>ERROR</code> が出る</td><td>「これはできない」</td><td>述語の名前と個数、決まっていない変数</td></tr><tr><td><code>false</code> になる</td><td>合う答えがない</td><td>質問を短く切ってためす</td></tr><tr><td>終わらない</td><td>同じところを回っている</td><td>再帰の「終わり」と「小さくなるもの」</td></tr></tbody></table></div>
+<p>エラーは、いちばん親切なまちがいです。落ちついて、はじめの 1 行を読みます。</p>
+<h2>エラーを読む</h2>
+<p>わざとまちがえてみます。</p>
+<pre class="prolog" tabindex="0"><code>nedan(ramen, 900).
+nedan(soba, 700).
+
+goukei(A, B, G) :- nedan(A, X), nedan(B, Y), G is X + Y.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>goukei(ramen, soba).</b>
+ERROR: Unknown procedure: goukei/2
+ERROR:     However, there are definitions for:
+ERROR:         goukei/3
+false.
+<i>?- </i><b>gokei(ramen, soba, G).</b>
+Correct to: "goukei(ramen,soba,G)"? yes
+G = 1600.
+<i>?- </i><b>X is Y * 2.</b>
+ERROR: Arguments are not sufficiently instantiated
+<i>?- </i><b>length(L, ramen).</b>
+ERROR: Type error: `integer' expected, found `ramen' (an atom)</pre>
+<div class="scroll"><table><thead><tr><th scope="col">言葉</th><th scope="col">意味</th><th scope="col">よくある原因</th></tr></thead><tbody><tr><td><code>Unknown procedure</code></td><td>そんな述語はない</td><td>引数の個数、つづり</td></tr><tr><td><code>However, there are definitions for</code></td><td>似たものなら、ある</td><td>つづりか個数が、少しちがう</td></tr><tr><td><code>Correct to: … ?</code></td><td>「これのこと？」と聞いている</td><td>つづりのまちがい。<code>y</code> で直して動く</td></tr><tr><td><code>not sufficiently instantiated</code></td><td>中身が決まっていない</td><td>変数の名前ちがい、順番が逆</td></tr><tr><td><code>Type error</code></td><td>種類がちがう</td><td>数のところに、名前が来た</td></tr></tbody></table></div>
+<h2>注意も読む</h2>
+<pre class="text" tabindex="0"><code>zeikomi(H, Z) :- nedan(H, N), Z is N * Zei // 100.</code></pre>
+<p>これをファイルに書いて読みこむと、注意が出ます。</p>
+<pre class="text" tabindex="0"><code>Warning: rei.pl:6:
+Warning:    Singleton variables: [Zei]</code></pre>
+<p>「6 行目の <code>Zei</code> は、<strong>1 回しか出てこない</strong>」という意味です。1 回しか使わない変数は、たいてい打ちまちがいか、決め忘れです。本当にいらないなら <code>_</code> にします。</p>
+<p>もう 1 つ、よく出る注意が <code>Clauses of …/2 are not together</code> です。同じ名前の規則が、はなれた場所に書いてあります。まとめて書きます。</p>
+<h2><code>false</code> のときは、切ってためす</h2>
+<p>長い質問が <code>false</code> なら、<code>,</code> のところで、前から順に短くします。</p>
+<pre class="prolog" tabindex="0"><code>suki(taro, ramen).
+suki(hanako, soba).
+
+isshoni(X, Y, H) :- suki(X, H), suki(Y, H), nedan(H, N), N &lt; 800.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>isshoni(taro, hanako, H).</b>
+false.
+<i>?- </i><b>suki(taro, H).</b>
+H = ramen.
+<i>?- </i><b>suki(taro, H), suki(hanako, H).</b>
+false.</pre>
+<p>1 つずつ足していって、はじめて <code>false</code> になったところが原因です。ここでは「2 人とも好きなもの」がないからで、値段のせいではありません。</p>
+<h2>とちゅうを書き出す</h2>
+<pre class="prolog" tabindex="0"><code>yasui(H) :-
+    nedan(H, N),
+    format("調べる: ~w ~w 円~n", [H, N]),
+    N &lt; 800.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>yasui(H).</b>
+調べる: ramen 900 円
+調べる: soba 700 円
+H = soba.</pre>
+<p><code>ramen</code> で失敗してもどり、<code>soba</code> に進んだのが見えます。直したら、書き出す行は消します。</p>
+<h2>1 歩ずつ見る</h2>
+<p>「800 円以上なら 1 割引き」のつもりです。うまく動きません。</p>
+<pre class="prolog" tabindex="0"><code>harau(H, G) :- nedan(H, N), N &lt; 800, G is N * 9 // 10.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>harau(ramen, G).</b>
+false.
+<i>?- </i><b>trace, harau(ramen, G).</b>
+   Call: (13) harau(ramen, _4998) ? creep
+   Call: (14) nedan(ramen, _6220) ? creep
+   Exit: (14) nedan(ramen, 900) ? creep
+   Call: (14) 900&lt;800 ? creep
+   Fail: (14) 900&lt;800 ? creep
+   Fail: (13) harau(ramen, _4998) ? creep
+false.</pre>
+<p>はじめて <code>Fail</code> が出たところを見ます。<code>900&lt;800</code> です。「800 円以上」なのに、くらべる向きが逆でした。<code>N &gt;= 800</code> に直します。</p>
+<p>長いプログラムでは、<code>spy(nedan/2).</code> と打つと、<code>nedan</code> に来たときだけ止まります。</p>
+<h2>答え合わせを書いておく</h2>
+<p>正しい答えを書いておき、いつでも全部ためせるようにします。</p>
+<pre class="prolog" tabindex="0"><code>tesuto(goukei(ramen, soba, 1600)).
+tesuto(nedan(soba, 700)).
+tesuto(\+ nedan(sushi, _)).
+tesuto(goukei(soba, soba, 1500)).
+
+shiken :-
+    forall(tesuto(G),
+           (   catch(G, _, fail)
+           -&gt;  format("OK  ~w~n", [G])
+           ;   format("NG  ~w~n", [G])
+           )).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>shiken.</b>
+OK  goukei(ramen,soba,1600)
+OK  nedan(soba,700)
+OK  \+nedan(sushi,_3612)
+NG  goukei(soba,soba,1500)
+true.</pre>
+<p>4 つ目が NG です。700 + 700 は 1400 なので、まちがっていたのは<strong>答え合わせの方</strong>でした。NG が出たら、どちらがまちがっているかを考えます。</p>
+<p>プログラムを直すたびに <code>shiken.</code> を動かせば、前に動いていたところをこわしても、すぐ気づきます。</p>
+<h2>練習</h2>
+<p>つぎの 2 つは、どちらもうまく動きません。原因を考えて、直してください。</p>
+<pre class="text" tabindex="0"><code>nagasa([], 0).
+nagasa([_|T], N) :- nagasa(T, N), N is N + 1.
+
+saigo([X], X).
+saigo([H|T], X) :- saigo([T], X).</code></pre>
+<details class="kotae"><summary>答えを見る</summary><ul><li><code>nagasa</code>: <code>N is N + 1</code> は、成り立つことがありません。残りの長さを、別の変数 M で受けます</li><li><code>saigo</code>: <code>T</code> は、もうリストです。<code>[T]</code> と書くと「リストが 1 つ入ったリスト」になってしまいます。<code>H</code> は使わないので <code>_</code> にします</li></ul>
+<pre class="prolog" tabindex="0"><code>nagasa([], 0).
+nagasa([_|T], N) :- nagasa(T, M), N is M + 1.
+
+saigo([X], X).
+saigo([_|T], X) :- saigo(T, X).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>nagasa([a, b, c], N).</b>
+N = 3.
+<i>?- </i><b>saigo([a, b, c], X).</b>
+X = c .</pre></details><p class="save"><a class="btn" href="rei/15-machigai.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="14-imi.html"><small>前の章</small>意味と動き</a><a class="tsugi" href="16-michi.html"><small>つぎの章</small>道さがし</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

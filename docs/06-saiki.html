@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>再帰 — やさしい Prolog</title><meta name="description" content="自分を呼んで、くり返す"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html" aria-current=page><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html" aria-current=page><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　6 章</p><h1>再帰</h1>
+<p>Prolog には、くり返しの命令がありません。かわりに、規則の中で<strong>自分をもう一度呼びます</strong>。これを<strong>再帰</strong>（さいき）といいます。</p>
+<h2>何駅でも進む</h2>
+<p>となりの駅だけを書いて、「A から B へ行けるか」を答えさせます。</p>
+<pre class="prolog" tabindex="0"><code>tonari(tsubogawa, asahibashi).
+tonari(asahibashi, kenchomae).
+tonari(kenchomae, miebashi).
+tonari(miebashi, makishi).
+
+ikeru(X, Y) :- tonari(X, Y).
+ikeru(X, Y) :- tonari(X, Z), ikeru(Z, Y).</code></pre>
+<p>沖縄のモノレール（ゆいレール）の、壺川から牧志までの 5 つの駅です。</p>
+<ul><li>1 行目:「となりなら、行ける」。ここで<strong>終わり</strong>ます</li><li>2 行目:「となりの Z まで進んで、Z から Y へ行けるなら、行ける」。ここで<strong>くり返し</strong>ます</li></ul>
+<pre class="gamen" tabindex="0"><i>?- </i><b>ikeru(asahibashi, makishi).</b>
+true .
+<i>?- </i><b>ikeru(kenchomae, X).</b>
+X = miebashi <b>;</b>
+X = makishi <b>;</b>
+false.
+<i>?- </i><b>ikeru(X, kenchomae).</b>
+X = asahibashi <b>;</b>
+X = tsubogawa <b>;</b>
+false.</pre>
+<p>最後の <code>false</code> は、「もうほかにはない」という意味です。<code>true .</code> のように <code>.</code> の前にすき間があるのは、「ほかの答えもあるかもしれないが、Enter で終わった」という印です。</p>
+<h2>作り方</h2>
+<p>再帰は、いつも 2 つに分けて考えます。</p>
+<div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">考えること</th><th scope="col">上の例</th></tr></thead><tbody><tr><td>終わり</td><td>いちばん小さい問題の答えは？</td><td>となりなら、行ける</td></tr><tr><td>くり返し</td><td>1 歩小さい問題が<strong>解けたとしたら</strong>、どう使う？</td><td>1 駅進んで、残りをまかせる</td></tr></tbody></table></div>
+<p>中の動きを全部追いかけなくてかまいません。「1 歩小さい問題は、正しく解ける」と信じて、それを使って書きます。</p>
+<h2>呼ばれ方を見る</h2>
+<p><code>ikeru(asahibashi, makishi)</code> は、こう小さくなっていきます。</p>
+<pre class="text" tabindex="0"><code>ikeru(asahibashi, makishi)
+  tonari(asahibashi, kenchomae)   1 歩進む
+  ikeru(kenchomae, makishi)
+    tonari(kenchomae, miebashi)   1 歩進む
+    ikeru(miebashi, makishi)
+      tonari(miebashi, makishi)   となり。終わり</code></pre>
+<h2>止まらない書き方</h2>
+<p>つぎの 2 つは、意味は正しそうに見えます。</p>
+<pre class="text" tabindex="0"><code>ikeru(X, Y) :- ikeru(X, Z), tonari(Z, Y).    % 1 歩も進まないうちに、自分を呼ぶ
+ikeru(X, Y) :- tonari(X, Z), ikeru(Z, Y).    % 「終わり」の規則がない</code></pre>
+<p>1 つ目は、何も小さくなっていない同じ問題を、いつまでも呼びつづけます。Prolog は左から順に進むからです。</p>
+<p><strong>1 歩進んでから、自分を呼ぶ。</strong> これを守れば、たいてい止まります。止まらなくなったら <code>Ctrl-C</code> を押し、<code>a</code> を押します。</p>
+<p>輪になった道（那覇 → 浦添 → 那覇）では、これでも止まらないことがあります。直し方は<a href="16-michi.html">道さがしの章</a>で学びます。</p>
+<h2>形で数える</h2>
+<p>数も、再帰の形で書けます。0 を <code>zero</code>、「つぎの数」を <code>s(…)</code> と書くことにします。2 は <code>s(s(zero))</code> です。</p>
+<pre class="prolog" tabindex="0"><code>tasu(zero, Y, Y).
+tasu(s(X), Y, s(Z)) :- tasu(X, Y, Z).</code></pre>
+<ul><li>0 に Y をたすと、Y</li><li>X に Y をたして Z なら、X のつぎの数に Y をたすと、Z のつぎの数</li></ul>
+<pre class="gamen" tabindex="0"><i>?- </i><b>tasu(s(s(zero)), s(zero), Z).</b>
+Z = s(s(s(zero))).
+<i>?- </i><b>tasu(X, s(zero), s(s(s(zero)))).</b>
+X = s(s(zero)) .</pre>
+<p>2 つ目は「何に 1 をたすと 3 か」です。足し算しか書いていないのに、<strong>引き算</strong>もできました。向きを決めないで書くと、こういうことが起きます。本当の数の計算は、<a href="09-keisan.html">計算の章</a>で学びます。</p>
+<h2>練習</h2>
+<ol><li><code>ikeru</code> をまねして、3 章の家族で <code>senzo(X, Y)</code>（X は Y の先祖）を書いてください</li><li><code>ikutsu(X, Y, N)</code>（X から Y まで何駅かを、<code>s(…)</code> で答える）を書いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>oya(ume, ichiro).
+oya(ichiro, taro).
+oya(taro, hana).
+
+senzo(X, Y) :- oya(X, Y).
+senzo(X, Y) :- oya(X, Z), senzo(Z, Y).
+
+ikutsu(X, Y, s(zero)) :- tonari(X, Y).
+ikutsu(X, Y, s(N)) :- tonari(X, Z), ikutsu(Z, Y, N).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>senzo(ume, X).</b>
+X = ichiro <b>;</b>
+X = taro <b>;</b>
+X = hana <b>;</b>
+false.
+<i>?- </i><b>ikutsu(tsubogawa, makishi, N).</b>
+N = s(s(s(s(zero)))) .</pre></details><p class="save"><a class="btn" href="rei/06-saiki.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="05-atomodori.html"><small>前の章</small>後もどり（バックトラック）</a><a class="tsugi" href="07-list.html"><small>つぎの章</small>リスト</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

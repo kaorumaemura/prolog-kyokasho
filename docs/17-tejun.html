@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手順のパズル — やさしい Prolog</title><meta name="description" content="LED のボタン、水はかり、川わたり"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html" aria-current=page><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html" aria-current=page><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">応用　17 章</p><h1>手順のパズル</h1>
+<p>「町」を「今の様子」に、「道」を「1 回の動き」にかえると、道さがしが、そのままパズルを解く道具になります。</p>
+<h2>考え方</h2>
+<p>必要なものは 3 つです。</p>
+<ol><li>様子を、どんな項で表すか</li><li>1 回の動きで、様子がどう変わるか: <code>ugoki(前の様子, 動きの名前, つぎの様子)</code></li><li>はじめの様子と、終わりの様子</li></ol>
+<h2>さがす部分を作る</h2>
+<p>幅優先で、手数の少ない答えから見つけます。まだ調べていない <code>様子-手順</code> を、順番待ちの列に並べます。</p>
+<pre class="prolog" tabindex="0"><code><span class=memo>% toku(+はじめ, +おわり, -手順)</span>
+toku(S, Owari, Te) :- haba([S-[]], [S], Owari, R), reverse(R, Te).
+
+haba([S-T|_], _, Owari, R) :- S = Owari, !, R = T.
+haba([S-T|Retsu], Mita, Owari, R) :-
+    findall(N-[U|T],
+            ( ugoki(S, U, N), \+ memberchk(N, Mita) ),
+            Tsugi0),
+    onaji_wo_kesu(Tsugi0, [], Tsugi),
+    findall(N, member(N-_, Tsugi), Ns),
+    append(Ns, Mita, Mita2),
+    append(Retsu, Tsugi, Retsu2),
+    haba(Retsu2, Mita2, Owari, R).
+
+onaji_wo_kesu([], _, []).
+onaji_wo_kesu([N-T|L], Aru, R) :-
+    (   memberchk(N, Aru) -&gt; R = R2
+    ;   R = [N-T|R2]
+    ),
+    onaji_wo_kesu(L, [N|Aru], R2).</code></pre>
+<ul><li>列の先頭を取り出して、終わりの様子なら、できあがり</li><li>そうでなければ、1 回の動きで行ける新しい様子を、列の<strong>いちばんうしろ</strong>に足す</li><li>一度見た様子は <code>Mita</code> に入れて、2 度と調べない</li></ul>
+<p>列のうしろに足すから、1 手、2 手、3 手……の順に調べます。もし<strong>前</strong>に足せば、深さ優先になります。</p>
+<h2>パズル 1: LED のボタン</h2>
+<p>5 つの LED が並んでいます。ボタンを押すと、その LED と、両どなりの LED が反対になります（ついていれば消え、消えていればつく）。</p>
+<p>0 を「消えている」、1 を「ついている」として、<code>led([0,0,0,0,0])</code> と表します。</p>
+<pre class="prolog" tabindex="0"><code>kawaru(I, J, X, Y) :-
+    (   abs(I - J) =&lt; 1 -&gt; Y is 1 - X
+    ;   Y = X
+    ).
+
+ugoki(led(L), osu(I), led(M)) :-
+    length(L, K),
+    between(1, K, I),
+    findall(Y, ( nth1(J, L, X), kawaru(I, J, X, Y) ), M).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>toku(led([1,0,1,0,1]), led([0,0,0,0,0]), Te).</b>
+Te = [osu(1), osu(3), osu(5)].
+<i>?- </i><b>toku(led([1,0,0,0,0]), led([0,0,0,0,0]), Te).</b>
+false.</pre>
+<p>2 つ目は <code>false</code> です。はしの 1 つだけがついた形からは、何回押しても、全部は消せません。様子は全部で 32 通りしかないので、行けるところを全部調べ終わって、「できない」と分かりました。</p>
+<h2>パズル 2: 水をはかる</h2>
+<p>3 リットルと 5 リットルの入れ物で、4 リットルをはかります。めもりはありません。<code>mizu(A, B)</code> は、3 リットルの方に A、5 リットルの方に B 入っている様子です。</p>
+<pre class="prolog" tabindex="0"><code>ugoki(mizu(_, B), mitasu(3), mizu(3, B)).
+ugoki(mizu(A, _), mitasu(5), mizu(A, 5)).
+ugoki(mizu(_, B), suteru(3), mizu(0, B)).
+ugoki(mizu(A, _), suteru(5), mizu(A, 0)).
+ugoki(mizu(A, B), utsusu(3, 5), mizu(C, D)) :-
+    K is min(A, 5 - B), C is A - K, D is B + K.
+ugoki(mizu(A, B), utsusu(5, 3), mizu(C, D)) :-
+    K is min(B, 3 - A), C is A + K, D is B - K.</code></pre>
+<p><code>ugoki</code> は、パズル 1 の <code>ugoki</code> のすぐ下に、続けて書きます。はなれた場所に書くと、注意が出ます。さがす部分は、1 文字も直しません。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>toku(mizu(0, 0), mizu(_, 4), Te), print(Te), nl.</b>
+[mitasu(5),utsusu(5,3),suteru(3),utsusu(5,3),mitasu(5),utsusu(5,3)]
+Te = [mitasu(5), utsusu(5, 3), suteru(3), utsusu(5, 3), mitasu(5), utsusu(5, 3)].</pre>
+<p>「5 を満たす、5 から 3 へ移す、3 を捨てる、5 から 3 へ移す、5 を満たす、5 から 3 へ移す」の 6 手です。おわりを <code>mizu(_, 4)</code> と書いて、「3 リットルの方は、何でもよい」としました。</p>
+<h2>練習</h2>
+<p>昔からある川わたりです。農夫が、オオカミ・ヤギ・キャベツを、向こう岸へ運びます。舟には、農夫のほかに 1 つしか乗りません。農夫がいないと、オオカミはヤギを、ヤギはキャベツを食べます。</p>
+<p>様子を <code>kawa(農夫, オオカミ, ヤギ, キャベツ)</code>、岸を <code>k</code>（こちら）と <code>m</code>（向こう）として、<code>ugoki</code> を書いてください。</p>
+<details class="kotae"><summary>答えを見る</summary><p>動いたあとで、危なくないかを調べます。</p>
+<pre class="prolog" tabindex="0"><code>ugoki(kawa(A, W, G, C), U, S) :-
+    mukou(A, B),
+    (   U = hitori,  S = kawa(B, W, G, C)
+    ;   U = ookami,  W = A, S = kawa(B, B, G, C)
+    ;   U = yagi,    G = A, S = kawa(B, W, B, C)
+    ;   U = kyabetsu, C = A, S = kawa(B, W, G, B)
+    ),
+    \+ abunai(S).
+
+mukou(k, m).
+mukou(m, k).
+
+abunai(kawa(F, X, X, _)) :- F \= X.
+abunai(kawa(F, _, X, X)) :- F \= X.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>toku(kawa(k,k,k,k), kawa(m,m,m,m), Te), print(Te), nl.</b>
+[yagi,hitori,ookami,yagi,kyabetsu,hitori,yagi]
+Te = [yagi, hitori, ookami, yagi, kyabetsu, hitori, yagi].</pre>
+<p>とちゅうで、ヤギを<strong>連れて帰る</strong>のがこつです。プログラムには書いていないのに、見つけてくれました。</p></details><p class="save"><a class="btn" href="rei/17-tejun.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="16-michi.html"><small>前の章</small>道さがし</a><a class="tsugi" href="18-tamesu.html"><small>つぎの章</small>作ってためす</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

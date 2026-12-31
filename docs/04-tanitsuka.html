@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>項と単一化 — やさしい Prolog</title><meta name="description" content="データの形と、= の意味"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html" aria-current=page><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html" aria-current=page><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　4 章</p><h1>項と単一化</h1>
+<p>Prolog の <code>=</code> は、「代入」でも「計算して等しい」でもありません。「<strong>同じ形にする</strong>」です。ここを通ると、あとがとても楽になります。</p>
+<h2>データはみんな「項」</h2>
+<p>Prolog であつかうものを、まとめて<strong>項</strong>（こう）といいます。</p>
+<div class="scroll"><table><thead><tr><th scope="col">種類</th><th scope="col">例</th><th scope="col">説明</th></tr></thead><tbody><tr><td>アトム</td><td><code>taro</code> <code>'Naha City'</code> <code>[]</code></td><td>名前。大文字や空白を入れたいときは <code>'</code> でかこむ</td></tr><tr><td>数</td><td><code>19</code> <code>3.14</code></td><td>整数と小数</td></tr><tr><td>変数</td><td><code>X</code> <code>Sensei</code> <code>_</code></td><td>まだ決まっていない場所</td></tr><tr><td>複合項</td><td><code>hi(12, 31)</code></td><td>名前と、かっこの中身</td></tr></tbody></table></div>
+<p>複合項は、いくつかのものを 1 つにまとめる箱です。箱の中に箱も入ります。</p>
+<figure class="zu"><svg viewBox="0 0 540 226" style="max-width:540px" role="img" aria-label="札 sen の箱に、札 ten の箱が 2 つ入っている図"><path class="sen" d="M270 54V76H130V96M270 76H410V96M130 136V158H75V178M130 158H185V178M410 136V158H355V178M410 158H465V178"/><rect class="hako fuda" x="220.0" y="14" width="100" height="40" rx="6"/><text class="f" x="270" y="39">sen</text><rect class="hako fuda" x="85.0" y="96" width="90" height="40" rx="6"/><text class="f" x="130" y="121">ten</text><rect class="hako fuda" x="365.0" y="96" width="90" height="40" rx="6"/><text class="f" x="410" y="121">ten</text><rect class="hako" x="45.0" y="178" width="60" height="40" rx="6"/><text class="" x="75" y="203">3</text><rect class="hako" x="155.0" y="178" width="60" height="40" rx="6"/><text class="" x="185" y="203">0</text><rect class="hako" x="325.0" y="178" width="60" height="40" rx="6"/><text class="" x="355" y="203">3</text><rect class="hako" x="435.0" y="178" width="60" height="40" rx="6"/><text class="" x="465" y="203">8</text></svg><figcaption>sen(ten(3, 0), ten(3, 8)) の形。色の付いたところが札</figcaption></figure>
+<p><code>hi(12, 31)</code> と書いても、何かが計算されるわけではありません。その形のまま残ります。<code>hi</code> は、関数の名前ではなく、箱に付けた札だと思ってください。</p>
+<h2><code>=</code> は同じ形にする</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X = taro.</b>
+X = taro.
+<i>?- </i><b>hi(12, D) = hi(M, 31).</b>
+D = 31,
+M = 12.
+<i>?- </i><b>hi(12, 31) = hi(X, X).</b>
+false.
+<i>?- </i><b>hi(12, 31) = jikan(12, 31).</b>
+false.</pre>
+<p><code>=</code> は、左と右が同じ形になるように、変数の中身を決めます。できなければ <code>false</code> です。これを<strong>単一化</strong>（たんいつか、ユニフィケーション）といいます。</p>
+<p>決まりは 3 つです。</p>
+<ol><li>アトムや数は、同じものどうしなら成功</li><li>変数は、何とでも合う。相手がその変数の中身になる</li><li>複合項は、名前と引数の個数が同じで、中身も全部合えば成功</li></ol>
+<p>3 つ目の質問は、<code>X</code> が 12 と 31 の両方にはなれないので失敗しました。4 つ目は、箱の札がちがいます。</p>
+<h2>変数どうしもつながる</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X = Y, Y = 5.</b>
+X = Y, Y = 5.</pre>
+<p><code>X = Y</code> の時点では、どちらもまだ空です。でも「同じもの」とつながったので、Y が決まると X も決まります。</p>
+<h2>規則の頭でも起きている</h2>
+<p>質問をすると、Prolog は、質問と規則の頭を単一化します。だから、<strong>箱の中身を取り出すだけの規則に、体はいりません</strong>。</p>
+<p>長方形を <code>shikaku(左, 下, 右, 上)</code> で表します。</p>
+<pre class="prolog" tabindex="0"><code>hidari_shita(shikaku(X, Y, _, _), ten(X, Y)).
+tate_no_sen(sen(ten(X, _), ten(X, _))).
+seihoukei(shikaku(X, Y, X2, Y2)) :- X2 - X =:= Y2 - Y.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hidari_shita(shikaku(1, 2, 6, 9), T).</b>
+T = ten(1, 2).
+<i>?- </i><b>tate_no_sen(sen(ten(3, 0), ten(3, 8))).</b>
+true.
+<i>?- </i><b>tate_no_sen(sen(ten(3, 0), T)).</b>
+T = ten(3, _).</pre>
+<p><code>tate_no_sen</code> は「2 つの点の X が同じなら、たての線」です。<strong>同じ変数を 2 回書く</strong>だけで、「等しい」が書けました。3 つ目の質問では、「たてになるような、もう 1 つの点」を聞いています。Y は何でもよいので、<code>_</code> のまま残りました。</p>
+<h2>似ている記号</h2>
+<div class="scroll"><table><thead><tr><th scope="col">記号</th><th scope="col">意味</th><th scope="col">変数に中身が入るか</th></tr></thead><tbody><tr><td><code>X = Y</code></td><td>同じ形にする</td><td>入る</td></tr><tr><td><code>X \= Y</code></td><td>同じ形に<strong>できない</strong></td><td>入らない</td></tr><tr><td><code>X == Y</code></td><td>今もう、まったく同じ</td><td>入らない</td></tr><tr><td><code>X \== Y</code></td><td>今は同じでない</td><td>入らない</td></tr><tr><td><code>X =:= Y</code></td><td>計算した値が等しい（<a href="09-keisan.html">計算の章</a>）</td><td>入らない</td></tr></tbody></table></div>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X = Y.</b>
+X = Y.
+<i>?- </i><b>X == Y.</b>
+false.
+<i>?- </i><b>1 + 2 = 3.</b>
+false.
+<i>?- </i><b>1 + 2 =:= 3.</b>
+true.</pre>
+<p><code>1 + 2</code> は、<code>+</code> という札の付いた箱です。3 とは形がちがうので、<code>=</code> では合いません。</p>
+<h2>練習</h2>
+<p>答えを考えてから、打ってみてください。</p>
+<ol><li><code>f(X, b) = f(a, Y).</code></li><li><code>f(X, X) = f(a, b).</code></li><li><code>[A, B] = [1, 2].</code></li><li><code>hon(T, _) = hon('Prolog', 2026).</code></li><li><code>yoko_no_sen/1</code>（横の線）を書いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>yoko_no_sen(sen(ten(_, Y), ten(_, Y))).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>f(X, b) = f(a, Y).</b>
+X = a,
+Y = b.
+<i>?- </i><b>f(X, X) = f(a, b).</b>
+false.
+<i>?- </i><b>[A, B] = [1, 2].</b>
+A = 1,
+B = 2.
+<i>?- </i><b>hon(T, _) = hon('Prolog', 2026).</b>
+T = 'Prolog'.
+<i>?- </i><b>yoko_no_sen(sen(ten(0, 4), ten(9, 4))).</b>
+true.</pre></details><p class="save"><a class="btn" href="rei/04-tanitsuka.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="03-kisoku.html"><small>前の章</small>規則</a><a class="tsugi" href="05-atomodori.html"><small>つぎの章</small>後もどり（バックトラック）</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

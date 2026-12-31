@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>後もどり（バックトラック） — やさしい Prolog</title><meta name="description" content="Prolog のさがし方。地図の色ぬり"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html" aria-current=page><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html" aria-current=page><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　5 章</p><h1>後もどり（バックトラック）</h1>
+<p>Prolog は、どうやって答えをさがしているのでしょうか。決まりは、おどろくほど少しです。</p>
+<h2>さがし方の決まり</h2>
+<ol><li>規則や事実は、<strong>上から下へ</strong>ためす</li><li>1 つの規則の体は、<strong>左から右へ</strong>進む</li><li>失敗したら、<strong>いちばん近い分かれ道</strong>までもどって、つぎをためす。もどるとき、そのあとで決めた変数は、空にもどる</li></ol>
+<p>3 番を<strong>後もどり</strong>（バックトラック）といいます。</p>
+<h2>動きを見る</h2>
+<p>シャツとズボンの組み合わせをさがします。同じ色はさけます。</p>
+<pre class="prolog" tabindex="0"><code>shatsu(shiro).
+shatsu(kuro).
+
+zubon(kuro).
+zubon(shiro).
+zubon(cha).
+
+fuku(S, Z) :- shatsu(S), zubon(Z), S \= Z.</code></pre>
+<p>ボタンを押すと、Prolog の動きを 1 歩ずつ見られます。</p>
+<div class="step"><svg viewBox="16 6 548 240" role="img" aria-label="シャツとズボンの組み合わせを、左から順に調べる木の図"><rect class="ne" x="225" y="10" width="130" height="32" rx="6"/><text x="290" y="31">fuku(S, Z)</text><g data-n="s0"><path d="M290 42L150 92"/><rect x="112" y="92" width="76" height="34" rx="6"/><text x="150" y="114">shiro</text></g><g data-n="s1"><path d="M290 42L430 92"/><rect x="392" y="92" width="76" height="34" rx="6"/><text x="430" y="114">kuro</text></g><g data-n="z0" class="ok"><path d="M150 126L60 176"/><rect x="24" y="176" width="72" height="34" rx="6"/><text x="60" y="198">kuro</text><text class="mark" x="60" y="236">○</text></g><g data-n="z1" class="ng"><path d="M150 126L150 176"/><rect x="114" y="176" width="72" height="34" rx="6"/><text x="150" y="198">shiro</text><text class="mark" x="150" y="236">×</text></g><g data-n="z2" class="ok"><path d="M150 126L240 176"/><rect x="204" y="176" width="72" height="34" rx="6"/><text x="240" y="198">cha</text><text class="mark" x="240" y="236">○</text></g><g data-n="z3" class="ng"><path d="M430 126L340 176"/><rect x="304" y="176" width="72" height="34" rx="6"/><text x="340" y="198">kuro</text><text class="mark" x="340" y="236">×</text></g><g data-n="z4" class="ok"><path d="M430 126L430 176"/><rect x="394" y="176" width="72" height="34" rx="6"/><text x="430" y="198">shiro</text><text class="mark" x="430" y="236">○</text></g><g data-n="z5" class="ok"><path d="M430 126L520 176"/><rect x="484" y="176" width="72" height="34" rx="6"/><text x="520" y="198">cha</text><text class="mark" x="520" y="236">○</text></g></svg>
+<div class="ctl" hidden><button type="button" class="btn main" data-k="go">1 歩進む</button><button type="button" class="btn" data-k="re">はじめから</button><span class="vars"></span></div><p class="say" aria-live="polite">上の段がシャツ、下の段がズボン。○ が答え、× が失敗です。左から順に調べます。</p></div>
+<pre class="gamen" tabindex="0"><i>?- </i><b>fuku(S, Z).</b>
+S = shiro,
+Z = kuro <b>;</b>
+S = shiro,
+Z = cha <b>;</b>
+S = kuro,
+Z = shiro <b>;</b>
+S = kuro,
+Z = cha.</pre>
+<p>右にある <code>zubon</code> から先に変わりました。「いちばん近い分かれ道」にもどるからです。<code>zubon</code> がなくなると、やっと <code>shatsu</code> にもどります。</p>
+<p><code>;</code> を押すことは、「今の答えは気に入らない。失敗したことにして、つぎをさがして」とたのむことと同じです。</p>
+<h2>順番で変わるもの</h2>
+<p>体の順番を変えてみます。</p>
+<pre class="prolog" tabindex="0"><code>fuku2(S, Z) :- zubon(Z), shatsu(S), S \= Z.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>fuku2(S, Z).</b>
+S = shiro,
+Z = kuro <b>;</b>
+S = kuro,
+Z = shiro <b>;</b>
+S = shiro,
+Z = cha <b>;</b>
+S = kuro,
+Z = cha.</pre>
+<p>答えの中身は同じですが、出る順番が変わりました。</p>
+<p>順番は、手間の量も変えます。つぎの 2 つは同じ意味ですが、<code>kuro</code> のズボンが決まっているなら、2 つ目の方が少ない手間ですみます。先にしぼれるものを、先に書くからです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>shatsu(S), zubon(Z), Z = kuro.     % 6 通りの組を作ってから、くらべる</b>
+<i>?- </i><b>Z = kuro, shatsu(S), zubon(Z).     % はじめから、黒だけをさがす</b></pre>
+<p><strong>しぼれる条件ほど、前に書く。</strong> Prolog を速くする、いちばん簡単なこつです。</p>
+<h2>1 歩ずつ見る <code>trace</code></h2>
+<p><code>trace</code> と打つと、本物の動きを見られます。<code>?</code> で止まるたびに Enter を押して進みます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>trace, fuku(kuro, Z).</b>
+   Call: (13) fuku(kuro, _3426) ? creep
+   Call: (14) shatsu(kuro) ? creep
+   Exit: (14) shatsu(kuro) ? creep
+   Call: (14) zubon(_3426) ? creep
+   Exit: (14) zubon(kuro) ? creep
+   Call: (14) kuro\=kuro ? creep
+   Fail: (14) kuro\=kuro ? creep
+   Redo: (14) zubon(_3426) ? creep
+   Exit: (14) zubon(shiro) ? creep
+   Call: (14) kuro\=shiro ? creep
+   Exit: (14) kuro\=shiro ? creep
+   Exit: (13) fuku(kuro, shiro) ? creep
+Z = shiro .</pre>
+<div class="scroll"><table><thead><tr><th scope="col">言葉</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>Call</code></td><td>これから調べる</td></tr><tr><td><code>Exit</code></td><td>成功した</td></tr><tr><td><code>Redo</code></td><td>もどってきて、つぎをさがす</td></tr><tr><td><code>Fail</code></td><td>失敗した</td></tr></tbody></table></div>
+<p><code>Call</code> のあと、<code>kuro</code> と <code>kuro</code> で失敗し、<code>Redo</code> で <code>zubon</code> にもどって、<code>shiro</code> を見つけています。やめるときは <code>a</code>、<code>trace</code> を終わるときは <code>nodebug.</code> と打ちます。</p>
+<h2>地図を色でぬる</h2>
+<p>後もどりだけで、もうパズルが解けます。となりどうしがちがう色になるように、4 つの町を 3 色でぬります。</p>
+<div class="scroll"><table><thead><tr><th scope="col">町</th><th scope="col">となり</th></tr></thead><tbody><tr><td>那覇</td><td>浦添・南風原・豊見城</td></tr><tr><td>浦添</td><td>那覇</td></tr><tr><td>南風原</td><td>那覇・豊見城</td></tr><tr><td>豊見城</td><td>那覇・南風原</td></tr></tbody></table></div>
+<p>（ほかの市町村は省きました。）</p>
+<pre class="prolog" tabindex="0"><code>iro(aka).
+iro(ao).
+iro(kiiro).
+
+chizu(Naha, Urasoe, Haebaru, Tomigusuku) :-
+    iro(Naha), iro(Urasoe), Naha \= Urasoe,
+    iro(Haebaru), Naha \= Haebaru,
+    iro(Tomigusuku), Naha \= Tomigusuku, Haebaru \= Tomigusuku.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>chizu(N, U, H, T).</b>
+N = aka,
+U = H, H = ao,
+T = kiiro <b>;</b>
+N = aka,
+U = T, T = ao,
+H = kiiro .
+<i>?- </i><b>chizu(aka, ao, H, ao).</b>
+H = kiiro.</pre>
+<p>1 つ目の <code>U = H, H = ao</code> は、「U と H は同じで、どちらも <code>ao</code>」という書き方です。</p>
+<p>書いたのは「となりはちがう色」という決まりだけです。ぬり方は Prolog がさがしました。</p>
+<p><code>\=</code> を、両方の色が決まったらすぐのところに置いたのに気づいたでしょうか。だめな組を、早いうちに捨てられます。</p>
+<h2>練習</h2>
+<ol><li><code>fuku</code> で「シャツは白」と決めて聞くと、答えはどの順に出るでしょうか</li><li><code>iro(kiiro).</code> を消すと、<code>chizu</code> はどうなるでしょうか</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="gamen" tabindex="0"><i>?- </i><b>fuku(shiro, Z).</b>
+Z = kuro <b>;</b>
+Z = cha.</pre>
+<p>2 は <code>false</code> になります。那覇・南風原・豊見城は、どの 2 つもとなりどうしなので、2 色ではぬれません。</p></details><p class="save"><a class="btn" href="rei/05-atomodori.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="04-tanitsuka.html"><small>前の章</small>項と単一化</a><a class="tsugi" href="06-saiki.html"><small>つぎの章</small>再帰</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

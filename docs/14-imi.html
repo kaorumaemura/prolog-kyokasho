@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>意味と動き — やさしい Prolog</title><meta name="description" content="止まるかどうかを考える"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html" aria-current=page><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html" aria-current=page><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">道具　14 章</p><h1>意味と動き</h1>
+<p>Prolog のプログラムには、2 つの読み方があります。</p>
+<div class="scroll"><table><thead><tr><th scope="col">読み方</th><th scope="col">考えること</th></tr></thead><tbody><tr><td><strong>意味</strong>で読む</td><td>何が成り立つか。「X がとなりの Z へ行けて、Z から Y へ行けるなら……」</td></tr><tr><td><strong>動き</strong>で読む</td><td>どの順にためすか。「まず <code>tonari</code> をさがし、つぎに自分を呼び……」</td></tr></tbody></table></div>
+<p>まず意味が正しいかを考え、そのあとで動きを考えます。この順番が、まちがいをへらすこつです。</p>
+<h2>意味は同じ、動きはちがう</h2>
+<p>「先祖」を 4 通りに書きます。意味は全部同じです。</p>
+<pre class="prolog" tabindex="0"><code>oya(ume, ichiro).
+oya(ichiro, taro).
+oya(taro, hana).
+
+s1(X, Y) :- oya(X, Y).
+s1(X, Y) :- oya(X, Z), s1(Z, Y).
+
+s2(X, Y) :- oya(X, Z), s2(Z, Y).
+s2(X, Y) :- oya(X, Y).
+
+s3(X, Y) :- oya(X, Y).
+s3(X, Y) :- s3(X, Z), oya(Z, Y).
+
+s4(X, Y) :- s4(X, Z), oya(Z, Y).
+s4(X, Y) :- oya(X, Y).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>s1(ume, X).</b>
+X = ichiro <b>;</b>
+X = taro <b>;</b>
+X = hana <b>;</b>
+false.
+<i>?- </i><b>s2(ume, X).</b>
+X = hana <b>;</b>
+X = taro <b>;</b>
+X = ichiro.</pre>
+<div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">答え</th><th scope="col">動き</th></tr></thead><tbody><tr><td><code>s1</code></td><td>全部出る</td><td>近い先祖から出て、止まる</td></tr><tr><td><code>s2</code></td><td>全部出る</td><td>遠い方から出て、止まる</td></tr><tr><td><code>s3</code></td><td>全部出る</td><td>出たあと、止まらない</td></tr><tr><td><code>s4</code></td><td>1 つも出ない</td><td>はじめから止まらない</td></tr></tbody></table></div>
+<ul><li><strong>規則の順番</strong>を変えると、答えの出る順番が変わる</li><li><strong>体の中の順番</strong>を変えると、止まるかどうかまで変わることがある</li></ul>
+<p>止まらないとき、SWI-Prolog は、メモリーを使い切ったところで <code>Stack limit (1.0Gb) exceeded</code> というエラーを出して止まります。こわれたわけではありません。</p>
+<h2>止まるかどうかを確かめる</h2>
+<p>答えが 1 つ出ただけでは、止まるとは言えません。質問のうしろに <code>false</code> を付けると、「全部さがし終わるか」だけを確かめられます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>s1(ume, _), false.</b>
+false.
+<i>?- </i><b>append(_, _, [a, b, c]), false.</b>
+false.</pre>
+<p><code>false</code> と出れば、さがし終わったということです。<code>s3(ume, _), false.</code> なら、いつまでも答えが返りません。</p>
+<p>止まらないプログラムでは、体のとちゅうに <code>false</code> を入れて、短くして考えます。</p>
+<pre class="text" tabindex="0"><code>s3(X, Y) :- s3(X, Z), false, oya(Z, Y).</code></pre>
+<p><code>false</code> より右は、動くことがありません。残った <code>s3(X, Y) :- s3(X, Z)</code> だけを見れば、同じことを呼びつづけるのが分かります。右側に何を足しても、直りません。</p>
+<h2>小さくなるものをさがす</h2>
+<p>再帰が止まると言えるのは、「呼ぶたびに小さくなって、いつか終わるもの」があるときです。</p>
+<div class="scroll"><table><thead><tr><th scope="col">述語</th><th scope="col">小さくなるもの</th><th scope="col">止まらない聞き方</th></tr></thead><tbody><tr><td><code>append(X, Y, Z)</code></td><td>X か Z の長さ</td><td>X も Z も、長さが決まっていない</td></tr><tr><td><code>length(L, N)</code></td><td>L の長さ</td><td>L も N も決まっていない</td></tr><tr><td><code>goukei(N, S)</code>（9 章）</td><td>N</td><td>N が決まっていない（エラーになる）</td></tr></tbody></table></div>
+<p>数や長さを決める条件を先に書くと、止まりやすくなります。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>length(L, 2), append(X, [c], L), false.</b>
+false.</pre>
+<p>順番を逆にした <code>append(X, [c], L), length(L, 2), false.</code> は、止まりません。</p>
+<h2>左から自分を呼びたいとき: <code>table</code></h2>
+<p><code>s3</code> や <code>s4</code> の書き方が自然なこともあります。<code>:- table</code> を付けると、一度出た答えをおぼえておき、同じ質問には、その答えを使います。</p>
+<pre class="prolog" tabindex="0"><code>:- table s5/2.
+
+s5(X, Y) :- s5(X, Z), oya(Z, Y).
+s5(X, Y) :- oya(X, Y).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>findall(X, s5(ume, X), L0), msort(L0, L).</b>
+L0 = [ichiro, taro, hana],
+L = [hana, ichiro, taro].</pre>
+<p><code>s4</code> と同じ形なのに、止まりました。答えの順番は決まっていないので、<code>msort</code> で並べました。</p>
+<p>同じ計算を何度もするプログラムも、速くなります。</p>
+<pre class="prolog" tabindex="0"><code>fib(0, 0).
+fib(1, 1).
+fib(N, F) :- N &gt; 1, A is N - 1, B is N - 2, fib(A, X), fib(B, Y), F is X + Y.
+
+:- table fibt/2.
+fibt(0, 0).
+fibt(1, 1).
+fibt(N, F) :- N &gt; 1, A is N - 1, B is N - 2, fibt(A, X), fibt(B, Y), F is X + Y.
+
+kaisuu(G, N) :-
+    statistics(inferences, A), once(G), statistics(inferences, B),
+    N is B - A.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kaisuu(fib(20, F), N).</b>
+F = 6765,
+N = 43783.
+<i>?- </i><b>fibt(200, F).</b>
+F = 280571172992510140037611932413038677189525.</pre>
+<p><code>N</code> は、調べた回数です。小さい <code>fib(20)</code> でも 4 万回をこえます。<code>fib(200)</code> は、<code>table</code> なしでは終わりません。</p>
+<p>おぼえた答えは、メモリーを使います。また、途中で事実を変えると、古い答えが残ることがあります。</p>
+<h2>使い方のメモを書く</h2>
+<p>述語の上に、どう使うかを 1 行書いておきます。</p>
+<pre class="text" tabindex="0"><code>% kaeru(+Okane, ?Shina, -Otsuri): お金で買える品物と、おつり</code></pre>
+<div class="scroll"><table><thead><tr><th scope="col">印</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>+</code></td><td>呼ぶ前に、決まっていること</td></tr><tr><td><code>-</code></td><td>答えとして出てくる</td></tr><tr><td><code>?</code></td><td>どちらでもよい</td></tr></tbody></table></div>
+<h2>練習</h2>
+<ol><li>つぎの述語は、意味は正しいのに、<code>gusuu(4)</code> を聞くと止まりません。直してください</li><li><code>s1</code> で、<code>s1(X, hana)</code>（花の先祖）を聞くと、どの順に出るでしょうか</li></ol>
+<pre class="text" tabindex="0"><code>gusuu(N) :- gusuu(M), N is M + 2.
+gusuu(0).</code></pre>
+<details class="kotae"><summary>答えを見る</summary><p>自分を呼ぶ前に、数を小さくします。<code>N &gt; 0</code> も入れて、0 より下に行かないようにします。</p>
+<pre class="prolog" tabindex="0"><code>gusuu(0).
+gusuu(N) :- N &gt; 0, M is N - 2, gusuu(M).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>gusuu(4).</b>
+true .
+<i>?- </i><b>gusuu(5).</b>
+false.
+<i>?- </i><b>s1(X, hana).</b>
+X = taro <b>;</b>
+X = ume <b>;</b>
+X = ichiro <b>;</b>
+false.</pre></details><p class="save"><a class="btn" href="rei/14-imi.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="13-kaku.html"><small>前の章</small>おぼえる・書き出す</a><a class="tsugi" href="15-machigai.html"><small>つぎの章</small>まちがいを見つける</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

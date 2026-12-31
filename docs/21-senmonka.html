@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小さな専門家 — やさしい Prolog</title><meta name="description" content="故障を診断して、理由を言う"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html" aria-current=page><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html" aria-current=page><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">応用　21 章</p><h1>小さな専門家</h1>
+<p>最後の章では、知識をもとに故障の原因を考え、<strong>理由も説明する</strong>プログラムを作ります。専門家のかわりをするので、<strong>エキスパートシステム</strong>といいます。</p>
+<h2>知識をデータで書く</h2>
+<p>LED が光らないときの、調べ方です。規則を、Prolog の規則ではなく、<code>kisoku(番号, 答え, 条件のリスト)</code> という<strong>データ</strong>で書きます。</p>
+<pre class="prolog" tabindex="0"><code>kisoku(1, denchi_gire,   [hikaranai, tester(denchi, hikui)]).
+kisoku(2, led_gyaku,     [hikaranai, denki_wa_kiteiru, muki(ashi_nagai, minus)]).
+kisoku(3, handa_furyou,  [hikaranai, denki_wa_kiteiru, ugokasu(tsuku)]).
+kisoku(4, denki_wa_kiteiru, [tester(denchi, futsuu), switch(on)]).
+
+naosu(denchi_gire,  "電池をかえる").
+naosu(led_gyaku,    "LED の向きを逆にする").
+naosu(handa_furyou, "ハンダを付けなおす").</code></pre>
+<p>3 番は「光らない、電気は来ている、動かすと光ることがある」なら、「ハンダの不良」と読みます。</p>
+<p>見たことは、事実で書きます。</p>
+<pre class="prolog" tabindex="0"><code>mita(hikaranai).
+mita(tester(denchi, futsuu)).
+mita(switch(on)).
+mita(ugokasu(tsuku)).</code></pre>
+<h2>考える部分</h2>
+<p>答えから条件へ、さかのぼって調べます。Prolog の動きと同じ考え方を、自分で書きます。</p>
+<pre class="prolog" tabindex="0"><code><span class=memo>% wakaru(+こと, -理由)</span>
+wakaru(K, mita(K)) :- mita(K).
+wakaru(K, kara(K, N, Rs)) :- kisoku(N, K, Js), wakaru_zenbu(Js, Rs).
+
+wakaru_zenbu([], []).
+wakaru_zenbu([J|Js], [R|Rs]) :- wakaru(J, R), wakaru_zenbu(Js, Rs).</code></pre>
+<p>「見たなら、分かる。規則があって、条件が全部分かるなら、分かる。」これだけです。2 つ目の引数に、どうして分かったかを組み立てています。</p>
+<h2>理由を説明する</h2>
+<p>組み立てた理由を、字下げしながら書き出します。</p>
+<pre class="prolog" tabindex="0"><code>setsumei(R) :- setsumei(R, 0).
+
+setsumei(mita(K), D) :- format("~*c~w: 見た~n", [D, 0' , K]).
+setsumei(kara(K, N, Rs), D) :-
+    format("~*c~w: 規則 ~w から~n", [D, 0' , K, N]),
+    E is D + 4,
+    forall(member(R, Rs), setsumei(R, E)).
+
+shindan :-
+    (   naosu(G, Houhou), wakaru(G, R)
+    -&gt;  format("~w~n理由~n", [Houhou]), setsumei(R)
+    ;   format("分かりません~n")
+    ).</code></pre>
+<p><code>~*c</code> は、「文字を、その数だけ書く」です。<code>0' </code> は、空白の文字を表します。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>shindan.</b>
+ハンダを付けなおす
+理由
+handa_furyou: 規則 3 から
+    hikaranai: 見た
+    denki_wa_kiteiru: 規則 4 から
+        tester(denchi,futsuu): 見た
+        switch(on): 見た
+    ugokasu(tsuku): 見た
+true.</pre>
+<p>答えだけでなく、どの規則を使ったかも出ました。人が確かめられることは、こういうプログラムで、とても大切です。</p>
+<h2>知識だけを足す</h2>
+<p>部品を足すときは、<code>kisoku</code> を 1 行足すだけです。<code>wakaru</code> と <code>setsumei</code> は直しません。知識と、考える部分を分けたからです。知識をかえれば、パソコンでも、自転車でも、同じプログラムで診断できます。</p>
+<h2>Prolog で Prolog を動かす</h2>
+<p><code>wakaru</code> は、じつは、小さい Prolog です。<code>clause/2</code> を使うと、本物の Prolog の規則を取り出して、自分で動かせます。</p>
+<pre class="prolog" tabindex="0"><code>:- dynamic oya/2, sofubo/2.
+
+oya(ume, ichiro).
+oya(ichiro, taro).
+sofubo(X, Z) :- oya(X, Y), oya(Y, Z).
+
+ugokasu(true) :- !.
+ugokasu((A, B)) :- !, ugokasu(A), ugokasu(B).
+ugokasu(G) :- clause(G, Karada), ugokasu(Karada).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>clause(sofubo(A, B), K).</b>
+K = (oya(A, _A), oya(_A, B)).
+<i>?- </i><b>ugokasu(sofubo(ume, X)).</b>
+X = taro.</pre>
+<p>3 行の <code>ugokasu</code> が、事実と規則、<code>,</code>、後もどりを、ちゃんと動かしました。このようなものを<strong>メタインタープリター</strong>といいます。ここに 1 行足せば、通った道を書き出したり、深さを数えたり、自分だけの Prolog に変えられます。</p>
+<p>プログラムもデータも、同じ「項」だから、できることです。</p>
+<h2>練習</h2>
+<ol><li><code>mita</code> を書きかえて、「電池がひくい」とき、どう答えるか見てください</li><li><code>ugokasu</code> をもとに、使った規則の数を数える <code>kazoeru(G, N)</code> を書いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><p>1 は、<code>mita(tester(denchi, futsuu)).</code> を <code>mita(tester(denchi, hikui)).</code> に変えて、<code>make.</code> と打ちます。「電池をかえる」になります。</p>
+<pre class="prolog" tabindex="0"><code>kazoeru(true, 0) :- !.
+kazoeru((A, B), N) :- !, kazoeru(A, X), kazoeru(B, Y), N is X + Y.
+kazoeru(G, N) :- clause(G, K), kazoeru(K, M), N is M + 1.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kazoeru(sofubo(ume, taro), N).</b>
+N = 3.</pre>
+<p><code>sofubo</code> を 1 回、<code>oya</code> を 2 回で、3 です。</p></details>
+<h2>ここまで来たら</h2>
+<p>これで、Prolog の大事なところは、ひととおり学びました。身の回りの「決まり」を 1 つ選んで、書いてみてください。料理の材料、部品の組み合わせ、旅行の道順。決まりを言葉で言えるなら、もう半分できています。</p>
+<p>つぎに読むものは、<a href="23-shiryou.html">資料の章</a>にあります。</p><p class="save"><a class="btn" href="rei/21-senmonka.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="20-bun.html"><small>前の章</small>文を読む</a><a class="tsugi" href="22-hayami.html"><small>つぎの章</small>早見表</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

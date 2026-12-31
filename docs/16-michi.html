@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>道さがし — やさしい Prolog</title><meta name="description" content="沖縄の道を、深さ優先でさがす"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html" aria-current=page><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html" aria-current=page><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">応用　16 章</p><h1>道さがし</h1>
+<p>迷路も、パズルも、仕事の手順も、「今のところから、つぎのところへ」の道さがしと考えられます。まず、本物の道で練習します。</p>
+<h2>地図を書く</h2>
+<p>沖縄本島の、南から北への道です。西の海ぞいと、東の海ぞいの道があり、とちゅうの 2 か所でつながっています。通る町は、いくつか省きました。</p>
+<figure class="zu"><svg viewBox="10 14 430 440" style="max-width:430px" role="img" aria-label="那覇から名護までの道の図。西の道と東の道が、北谷と沖縄市、金武と恩納でつながっている"><path class="michi" data-e="naha-urasoe" d="M150 430L128 372"/><path class="michi" data-e="urasoe-ginowan" d="M128 372L142 314"/><path class="michi" data-e="ginowan-chatan" d="M142 314L130 254"/><path class="michi" data-e="chatan-yomitan" d="M130 254L108 190"/><path class="michi" data-e="yomitan-onna" d="M108 190L200 126"/><path class="michi" data-e="onna-nago" d="M200 126L276 44"/><path class="michi" data-e="naha-yonabaru" d="M150 430L262 400"/><path class="michi" data-e="yonabaru-nakagusuku" d="M262 400L276 332"/><path class="michi" data-e="nakagusuku-okinawashi" d="M276 332L258 268"/><path class="michi" data-e="okinawashi-uruma" d="M258 268L322 216"/><path class="michi" data-e="uruma-kin" d="M322 216L330 134"/><path class="michi" data-e="kin-nago" d="M330 134L276 44"/><path class="michi" data-e="chatan-okinawashi" d="M130 254L258 268"/><path class="michi" data-e="kin-onna" d="M330 134L200 126"/><g class="machi" data-m="naha"><circle cx="150" cy="430" r="8"/><text x="134" y="429" text-anchor="end">那覇</text><text class="ro" x="134" y="445" text-anchor="end">naha</text></g><g class="machi" data-m="urasoe"><circle cx="128" cy="372" r="8"/><text x="112" y="371" text-anchor="end">浦添</text><text class="ro" x="112" y="387" text-anchor="end">urasoe</text></g><g class="machi" data-m="ginowan"><circle cx="142" cy="314" r="8"/><text x="126" y="313" text-anchor="end">宜野湾</text><text class="ro" x="126" y="329" text-anchor="end">ginowan</text></g><g class="machi" data-m="chatan"><circle cx="130" cy="254" r="8"/><text x="114" y="253" text-anchor="end">北谷</text><text class="ro" x="114" y="269" text-anchor="end">chatan</text></g><g class="machi" data-m="yomitan"><circle cx="108" cy="190" r="8"/><text x="92" y="189" text-anchor="end">読谷</text><text class="ro" x="92" y="205" text-anchor="end">yomitan</text></g><g class="machi" data-m="onna"><circle cx="200" cy="126" r="8"/><text x="184" y="111" text-anchor="end">恩納</text><text class="ro" x="184" y="127" text-anchor="end">onna</text></g><g class="machi" data-m="nago"><circle cx="276" cy="44" r="8"/><text x="292" y="43" text-anchor="start">名護</text><text class="ro" x="292" y="59" text-anchor="start">nago</text></g><g class="machi" data-m="yonabaru"><circle cx="262" cy="400" r="8"/><text x="278" y="399" text-anchor="start">与那原</text><text class="ro" x="278" y="415" text-anchor="start">yonabaru</text></g><g class="machi" data-m="nakagusuku"><circle cx="276" cy="332" r="8"/><text x="292" y="331" text-anchor="start">中城</text><text class="ro" x="292" y="347" text-anchor="start">nakagusuku</text></g><g class="machi" data-m="okinawashi"><circle cx="258" cy="268" r="8"/><text x="274" y="267" text-anchor="start">沖縄市</text><text class="ro" x="274" y="283" text-anchor="start">okinawashi</text></g><g class="machi" data-m="uruma"><circle cx="322" cy="216" r="8"/><text x="338" y="215" text-anchor="start">うるま</text><text class="ro" x="338" y="231" text-anchor="start">uruma</text></g><g class="machi" data-m="kin"><circle cx="330" cy="134" r="8"/><text x="346" y="133" text-anchor="start">金武</text><text class="ro" x="346" y="149" text-anchor="start">kin</text></g></svg><figcaption>形をかんたんにした図です</figcaption></figure>
+<pre class="prolog" tabindex="0"><code>michi(naha, urasoe).
+michi(urasoe, ginowan).
+michi(ginowan, chatan).
+michi(chatan, yomitan).
+michi(yomitan, onna).
+michi(onna, nago).
+michi(naha, yonabaru).
+michi(yonabaru, nakagusuku).
+michi(nakagusuku, okinawashi).
+michi(okinawashi, uruma).
+michi(uruma, kin).
+michi(kin, nago).
+michi(chatan, okinawashi).
+michi(kin, onna).</code></pre>
+<h2>通った道を答える</h2>
+<p>「行ける」だけでなく、通った町のリストを作ります。</p>
+<pre class="prolog" tabindex="0"><code>kita(Y, Y, [Y]).
+kita(X, Y, [X|P]) :- michi(X, Z), kita(Z, Y, P).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kita(naha, onna, P), print(P), nl.</b>
+[naha,urasoe,ginowan,chatan,yomitan,onna]
+P = [naha, urasoe, ginowan, chatan, yomitan, onna] <b>;</b>
+[naha,urasoe,ginowan,chatan,okinawashi,uruma,kin,onna]
+P = [naha, urasoe, ginowan, chatan, okinawashi, uruma, kin, onna] <b>;</b>
+[naha,yonabaru,nakagusuku,okinawashi,uruma,kin,onna]
+P = [naha, yonabaru, nakagusuku, okinawashi, uruma, kin, onna] <b>;</b>
+false.</pre>
+<p>これは、北向きにだけ進むから止まります。</p>
+<h2>行ったり来たりを防ぐ</h2>
+<p>本物の道は、南へも行けます。</p>
+<pre class="prolog" tabindex="0"><code>tsunagari(X, Y) :- michi(X, Y).
+tsunagari(X, Y) :- michi(Y, X).</code></pre>
+<p>このまま再帰にすると、那覇 → 浦添 → 那覇 → 浦添 …… と、いつまでも回ります。そこで、<strong>通ったところ</strong>をリストで持ち、そこへは行かないようにします。</p>
+<pre class="prolog" tabindex="0"><code>iku(X, Y, P) :- iku(X, Y, [X], R), reverse(R, P).
+
+iku(Y, Y, Toutta, Toutta).
+iku(X, Y, Toutta, P) :-
+    tsunagari(X, Z),
+    \+ memberchk(Z, Toutta),
+    iku(Z, Y, [Z|Toutta], P).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>iku(yomitan, uruma, P), print(P), nl.</b>
+[yomitan,onna,nago,kin,uruma]
+P = [yomitan, onna, nago, kin, uruma] <b>;</b>
+[yomitan,onna,kin,uruma]
+P = [yomitan, onna, kin, uruma] .
+<i>?- </i><b>aggregate_all(count, iku(naha, nago, _), N).</b>
+N = 8.</pre>
+<p>このさがし方を、<strong>深さ優先</strong>といいます。行けるところまで行って、だめならもどります。Prolog の後もどりそのものなので、短く書けます。</p>
+<p>ただし、はじめに見つかる道が、近い道とはかぎりません。</p>
+<h2>近い道から見つける</h2>
+<p>いちばん少ない町の数で行くには、2 つのやり方があります。</p>
+<p><strong>1. 長さを 1 つずつふやす。</strong> <code>length(P, _)</code> は、短いリストから順に作ってくれます。それを先に置くだけです。</p>
+<pre class="prolog" tabindex="0"><code>chikai(X, Y, P) :- length(P, _), iku(X, Y, P).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>once(chikai(yomitan, uruma, P)), print(P), nl.</b>
+[yomitan,onna,kin,uruma]
+P = [yomitan, onna, kin, uruma].</pre>
+<p>短いですが、長さをふやすたびに、はじめからさがし直します。それに、道が 1 つもないときは止まりません。</p>
+<p><strong>2. 近いところから、順に広げる。</strong> 1 歩で行けるところを全部調べ、つぎに 2 歩で行けるところを全部……と進みます。これを<strong>幅優先</strong>といいます。<a href="17-tejun.html">つぎの章</a>で作ります。</p>
+<h2>きょりで選ぶ</h2>
+<p>町の数ではなく、きょりの短い道をさがします。数字は、説明のために決めたもので、本物のきょりではありません。</p>
+<pre class="prolog" tabindex="0"><code>nagasa(naha, urasoe, 6).
+nagasa(urasoe, ginowan, 6).
+nagasa(naha, yonabaru, 9).
+nagasa(yonabaru, nakagusuku, 8).
+nagasa(ginowan, nakagusuku, 4).
+nagasa(nakagusuku, okinawashi, 8).
+nagasa(ginowan, okinawashi, 11).
+
+kyori(Y, Y, 0, [Y]).
+kyori(X, Y, K, [X|P]) :- nagasa(X, Z, A), kyori(Z, Y, B, P), K is A + B.
+
+mottomo_chikai(X, Y, K, P) :-
+    aggregate_all(min(A, Q), kyori(X, Y, A, Q), min(K, P)).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>findall(K-P, kyori(naha, okinawashi, K, P), L), print(L), nl.</b>
+[24-[naha,urasoe,ginowan,nakagusuku,okinawashi],23-[naha,urasoe,ginowan,okinawashi],25-[naha,yonabaru,nakagusuku,okinawashi]]
+L = [24-[naha, urasoe, ginowan, nakagusuku, okinawashi], 23-[naha, urasoe, ginowan, okinawashi], 25-[naha, yonabaru, nakagusuku, okinawashi]].
+<i>?- </i><b>mottomo_chikai(naha, okinawashi, K, P).</b>
+K = 23,
+P = [naha, urasoe, ginowan, okinawashi].</pre>
+<p>全部の道を出してから、いちばん短いものを選びました。小さい地図なら、これで十分です。大きい地図では、「ここまでのきょり + 残りの見こみ」が小さいものから調べる <strong>A*（エースター）</strong>という方法を使います。</p>
+<h2>練習</h2>
+<ol><li>「読谷（<code>yomitan</code>）は通らない」道だけを答える <code>sakeru(X, Y, Z, P)</code>（Z を通らない）を書いてください</li><li>那覇から名護まで、いちばん多くの町を通る道をさがしてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>sakeru(X, Y, Z, P) :- iku(X, Y, P), \+ memberchk(Z, P).
+
+ichiban_nagai(X, Y, N, P) :-
+    aggregate_all(max(M, Q), ( iku(X, Y, Q), length(Q, M) ), max(N, P)).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>aggregate_all(count, sakeru(naha, nago, yomitan, _), N).</b>
+N = 4.
+<i>?- </i><b>ichiban_nagai(naha, nago, N, P), print(P), nl.</b>
+[naha,urasoe,ginowan,chatan,okinawashi,uruma,kin,onna,nago]
+N = 9,
+P = [naha, urasoe, ginowan, chatan, okinawashi, uruma, kin, onna, nago].</pre></details><p class="save"><a class="btn" href="rei/16-michi.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="15-machigai.html"><small>前の章</small>まちがいを見つける</a><a class="tsugi" href="17-tejun.html"><small>つぎの章</small>手順のパズル</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

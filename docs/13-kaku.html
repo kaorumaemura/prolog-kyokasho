@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おぼえる・書き出す — やさしい Prolog</title><meta name="description" content="事実を変える。画面とファイル"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html" aria-current=page><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html" aria-current=page><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">道具　13 章</p><h1>おぼえる・書き出す</h1>
+<p>ここまでのプログラムは、質問が終わると何も残りませんでした。事実を動かしながら変えたり、画面やファイルに書いたりします。</p>
+<h2>事実を足す・消す</h2>
+<p>変えてよい述語は、はじめに <code>:- dynamic</code> で知らせておきます。部品の在庫です。</p>
+<pre class="prolog" tabindex="0"><code>:- dynamic zaiko/2.
+
+zaiko(teikou, 20).
+zaiko(led, 5).
+
+ireru(B, N) :-
+    (   retract(zaiko(B, K)) -&gt; true ; K = 0 ),
+    K1 is K + N,
+    assertz(zaiko(B, K1)).
+
+dasu(B, N) :-
+    zaiko(B, K),
+    (   K &gt;= N
+    -&gt;  M is -N, ireru(B, M)
+    ;   throw(tarinai(B, K))
+    ).</code></pre>
+<div class="scroll"><table><thead><tr><th scope="col">述語</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>assertz(F)</code></td><td>事実を、いちばん下に足す</td></tr><tr><td><code>asserta(F)</code></td><td>事実を、いちばん上に足す</td></tr><tr><td><code>retract(F)</code></td><td>合う事実を 1 つ消す。なければ失敗</td></tr><tr><td><code>retractall(F)</code></td><td>合う事実を全部消す。なくても成功</td></tr></tbody></table></div>
+<pre class="gamen" tabindex="0"><i>?- </i><b>ireru(led, 10), zaiko(led, N).</b>
+N = 15.
+<i>?- </i><b>dasu(teikou, 4), ireru(ic, 2), listing(zaiko/2).</b>
+:- dynamic zaiko/2.
+zaiko(led, 15).
+zaiko(teikou, 16).
+zaiko(ic, 2).
+true.</pre>
+<h2>後もどりしても、消えない</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>assertz(zaiko(buzzer, 1)), fail.</b>
+false.
+<i>?- </i><b>zaiko(buzzer, N).</b>
+N = 1.</pre>
+<p>はじめの質問は失敗しました。それでも、足した事実は残っています。変数の中身は後もどりで空にもどりますが、<code>assertz</code> はもどりません。</p>
+<p>計算のとちゅうの値を <code>assertz</code> で持つと、動きが追いにくくなります。とちゅうの値は<strong>引数</strong>でわたし、<code>assertz</code> は「本当に残したいこと」だけに使います。</p>
+<h2>エラーを投げる・受ける</h2>
+<p>足りないときは <code>throw</code> で知らせました。受けるときは <code>catch</code> です。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>dasu(led, 100).</b>
+ERROR: Unhandled exception: Unknown message: tarinai(led,5)
+<i>?- </i><b>catch(dasu(led, 100), tarinai(B, K), format("~w は ~w 個しかない~n", [B, K])).</b>
+led は 5 個しかない
+B = led,
+K = 5.</pre>
+<p><code>catch(G, E, R)</code> は、「G をして、E の形のエラーが出たら、R をする」です。</p>
+<p>「答えがない」は<strong>失敗</strong>、「おかしなことが起きた」は<strong>エラー</strong>、と使い分けます。</p>
+<h2>画面に書く</h2>
+<pre class="prolog" tabindex="0"><code>hyou :-
+    format("~w~t~12|~t~w~18|~n", [buhin, kosuu]),
+    forall(zaiko(B, N), format("~w~t~12|~t~d~18|~n", [B, N])).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hyou.</b>
+buhin        kosuu
+teikou          20
+led              5
+true.
+<i>?- </i><b>writeq('Naha City'), nl, write('Naha City'), nl.</b>
+'Naha City'
+Naha City
+true.</pre>
+<div class="scroll"><table><thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>~w</code></td><td>そのまま書く</td></tr><tr><td><code>~q</code></td><td>あとで読める形で書く（<code>'</code> を付ける）</td></tr><tr><td><code>~d</code></td><td>整数を書く</td></tr><tr><td><code>~2f</code></td><td>小数を、点の下 2 けたで書く</td></tr><tr><td><code>~t</code></td><td>すき間をのばす</td></tr><tr><td><code>~12|</code></td><td>12 文字目までそろえる</td></tr><tr><td><code>~n</code></td><td>改行</td></tr></tbody></table></div>
+<p><code>forall(A, B)</code> は、「A の答えの全部で、B をする」という、くり返しの書き方にもなります。</p>
+<h2>ファイルに残す・読む</h2>
+<pre class="prolog" tabindex="0"><code>hozon(F) :-
+    setup_call_cleanup(
+        open(F, write, S),
+        forall(zaiko(B, N), format(S, "~q.~n", [zaiko(B, N)])),
+        close(S)).
+
+yomu(F) :-
+    retractall(zaiko(_, _)),
+    read_file_to_terms(F, L, []),
+    maplist(assertz, L).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hozon('zaiko.txt'), ireru(led, 100), yomu('zaiko.txt'), zaiko(led, N).</b>
+N = 5.</pre>
+<p>保存してから 100 個ふやしましたが、読みなおしたので、もとの 5 個にもどりました。</p>
+<p><code>setup_call_cleanup(始め, 仕事, 終わり)</code> は、仕事のとちゅうで失敗してもエラーになっても、「終わり」をかならず動かします。ファイルを閉じ忘れません。</p>
+<h2>練習</h2>
+<ol><li>N 個より少ない部品を、「led はあと 5 個」のように全部書き出す <code>sukunai(N)</code> を書いてください</li><li><code>kesu(B)</code>（部品 B を在庫から消す。もともとなければ「ありません」と書く）を書いてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>sukunai(N) :-
+    forall(( zaiko(B, K), K &lt; N ), format("~w はあと ~w 個~n", [B, K])).
+
+kesu(B) :-
+    (   retract(zaiko(B, _)) -&gt; true
+    ;   format("~w はありません~n", [B])
+    ).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>sukunai(10).</b>
+led はあと 5 個
+true.
+<i>?- </i><b>kesu(led), kesu(led).</b>
+led はありません
+true.</pre></details><p class="save"><a class="btn" href="rei/13-kaku.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="12-atsumeru.html"><small>前の章</small>答えを集める</a><a class="tsugi" href="14-imi.html"><small>つぎの章</small>意味と動き</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

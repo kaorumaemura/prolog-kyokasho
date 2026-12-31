@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>計算 — やさしい Prolog</title><meta name="description" content="is と、両方向の #="><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html" aria-current=page><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html" aria-current=page><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　9 章</p><h1>計算</h1>
+<p><code>=</code> は形を合わせるだけで、計算はしませんでした。計算には、別の書き方があります。</p>
+<h2><code>is</code> で計算する</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X = 1 + 2.</b>
+X = 1+2.
+<i>?- </i><b>X is 1 + 2.</b>
+X = 3.
+<i>?- </i><b>X is 17 // 5, Y is 17 mod 5.</b>
+X = 3,
+Y = 2.
+<i>?- </i><b>X is 2 ** 100.</b>
+X = 1267650600228229401496703205376.
+<i>?- </i><b>X is 10 / 4, Y is 10 / 5.</b>
+X = 2.5,
+Y = 2.</pre>
+<p><code>is</code> は、<strong>右側を計算して</strong>、その答えを左と単一化します。整数は、何けたになってもかまいません。</p>
+<div class="scroll"><table><thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>+</code> <code>-</code> <code>*</code></td><td>たす・ひく・かける</td></tr><tr><td><code>//</code> <code>mod</code></td><td>整数のわり算・あまり</td></tr><tr><td><code>/</code></td><td>わり算（わり切れれば整数、わり切れなければ小数）</td></tr><tr><td><code>**</code></td><td>何乗</td></tr><tr><td><code>min(A,B)</code> <code>max(A,B)</code> <code>abs(A)</code></td><td>小さい方・大きい方・絶対値</td></tr><tr><td><code>sqrt(A)</code> <code>pi</code> <code>round(A)</code></td><td>平方根・円周率・四捨五入</td></tr></tbody></table></div>
+<h2>くらべる</h2>
+<p>左と右の両方を計算してから、くらべます。</p>
+<div class="scroll"><table><thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>X &lt; Y</code>・<code>X &gt; Y</code></td><td>小さい・大きい</td></tr><tr><td><code>X =&lt; Y</code>・<code>X &gt;= Y</code></td><td>以下・以上（<code>&lt;=</code> とは書きません）</td></tr><tr><td><code>X =:= Y</code>・<code>X =\= Y</code></td><td>値が等しい・ちがう</td></tr></tbody></table></div>
+<h2>使ってみる</h2>
+<pre class="prolog" tabindex="0"><code><span class=memo>% shina(名前, 値段)</span>
+shina(ramen, 900).
+shina(soba, 700).
+shina(curry, 850).
+
+kaeru(Okane, X, Otsuri) :-
+    shina(X, N),
+    N =&lt; Okane,
+    Otsuri is Okane - N.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kaeru(1000, X, O).</b>
+X = ramen,
+O = 100 <b>;</b>
+X = soba,
+O = 300 <b>;</b>
+X = curry,
+O = 150.
+<i>?- </i><b>kaeru(850, X, 0).</b>
+X = curry.</pre>
+<p>2 つ目は「850 円で、ちょうど買えるもの」です。</p>
+<h2>右側は、決まっていること</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X is Y + 1.</b>
+ERROR: Arguments are not sufficiently instantiated
+<i>?- </i><b>3 is X + 1.</b>
+ERROR: Arguments are not sufficiently instantiated
+<i>?- </i><b>X is ramen + 1.</b>
+ERROR: Arithmetic: `ramen/0' is not a function</pre>
+<ul><li><code>Arguments are not sufficiently instantiated</code> は「中身が決まっていない変数がある」です。<code>is</code> は、右側の変数が全部決まってから呼びます</li><li><code>3 is X + 1</code> で X を求めることはできません。<code>is</code> は<strong>一方通行</strong>です</li><li>3 つ目は、<code>ramen</code> を計算しようとして、止まりました</li></ul>
+<p>また、変数の中身は、あとから変えられません。<code>N is N + 1</code> は「N は、N より 1 大きい」という意味になり、かならず失敗します。新しい変数を使って <code>M is N + 1</code> と書きます。</p>
+<h2>くり返して計算する</h2>
+<p>1 から N までの合計です。</p>
+<pre class="prolog" tabindex="0"><code>goukei(0, 0).
+goukei(N, S) :-
+    N &gt; 0,
+    M is N - 1,
+    goukei(M, T),
+    S is T + N.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>goukei(100, S).</b>
+S = 5050 <b>;</b>
+false.</pre>
+<p><code>N &gt; 0</code> が大切です。これがないと、<code>;</code> を押したときに、0 より下へ、いつまでも進みます。</p>
+<p>数を 1 つずつ出すだけなら、<code>between</code> が便利です。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>between(1, 3, X).</b>
+X = 1 <b>;</b>
+X = 2 <b>;</b>
+X = 3.
+<i>?- </i><b>between(1, 20, X), X mod 7 =:= 0.</b>
+X = 7 <b>;</b>
+X = 14 .</pre>
+<h2>直角三角形をさがす</h2>
+<p>数を作って、条件でためします。</p>
+<pre class="prolog" tabindex="0"><code>sankaku(Max, A, B, C) :-
+    between(1, Max, C),
+    between(1, C, B),
+    between(1, B, A),
+    A * A + B * B =:= C * C.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>sankaku(15, A, B, C).</b>
+A = 3,
+B = 4,
+C = 5 <b>;</b>
+A = 6,
+B = 8,
+C = 10 <b>;</b>
+A = 5,
+B = 12,
+C = 13 <b>;</b>
+A = 9,
+B = 12,
+C = 15 .</pre>
+<h2>両方向に計算したいとき: <code>#=</code></h2>
+<p>整数なら、<code>#=</code> を使うと、どちらの向きにも計算できます。使う前に、ファイルのはじめに 1 行書きます。</p>
+<pre class="prolog" tabindex="0"><code>:- use_module(library(clpfd)).
+
+bai(X, Y) :- Y #= X * 2.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>bai(5, Y).</b>
+Y = 10.
+<i>?- </i><b>bai(X, 10).</b>
+X = 5.
+<i>?- </i><b>bai(X, 11).</b>
+false.
+<i>?- </i><b>3 #= X + 1.</b>
+X = 2.</pre>
+<p>「Y は X の 2 倍」という<strong>関係</strong>を書いただけなので、<code>bai</code> は両方に使えます。2 倍して 11 になる整数はないので、3 つ目は <code>false</code> です。</p>
+<div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col"><code>is</code></th><th scope="col"><code>#=</code></th></tr></thead><tbody><tr><td>向き</td><td>右から左だけ</td><td>どちらでも</td></tr><tr><td>小数</td><td>使える</td><td>使えない（整数だけ）</td></tr><tr><td>速さ</td><td>速い</td><td>少しおそい</td></tr></tbody></table></div>
+<p>SWI-Prolog の公式の説明書は、整数の計算には <code>#=</code> をすすめています。この教科書では、多くの本やプログラムが読めるように、両方をおぼえます。<code>#=</code> のもっと強い使い方は、<a href="19-seiyaku.html">制約の章</a>で学びます。</p>
+<h2>練習</h2>
+<ol><li><code>kaijo(N, F)</code>（1 から N まで全部かけた数）を書いて、20 で試してください。0 のときは 1 とします</li><li><code>saidai(L, M)</code>（リストの中のいちばん大きい数）を、ためる引数を使って書いてください</li><li><code>sosuu(N)</code>（N は素数）を書いて、30 までの素数を出してください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>kaijo(0, 1).
+kaijo(N, F) :- N &gt; 0, M is N - 1, kaijo(M, G), F is N * G.
+
+saidai([H|T], M) :- saidai(T, H, M).
+saidai([], M, M).
+saidai([H|T], M0, M) :- M1 is max(H, M0), saidai(T, M1, M).
+
+sosuu(N) :- N &gt; 1, \+ warikireru(N).
+warikireru(N) :- M is N - 1, between(2, M, D), N mod D =:= 0.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kaijo(20, F).</b>
+F = 2432902008176640000 .
+<i>?- </i><b>saidai([3, 9, 4], M).</b>
+M = 9.
+<i>?- </i><b>findall(N, (between(1, 30, N), sosuu(N)), L), print(L), nl.</b>
+[2,3,5,7,11,13,17,19,23,29]
+L = [2, 3, 5, 7, 11, 13, 17, 19, 23|...].</pre>
+<p><code>findall</code> は、答えを全部集めてリストにします。<a href="12-atsumeru.html">12 章</a>で学びます。<code>print</code> は、<code>...</code> で省かずに全部書きます。</p></details><p class="save"><a class="btn" href="rei/09-keisan.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="08-list-dougu.html"><small>前の章</small>リストの道具</a><a class="tsugi" href="10-cut.html"><small>つぎの章</small>カット</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

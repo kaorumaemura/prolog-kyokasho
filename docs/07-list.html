@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リスト — やさしい Prolog</title><meta name="description" content="並んだものを、頭と残りで考える"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html" aria-current=page><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html" aria-current=page><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　7 章</p><h1>リスト</h1>
+<p>いくつかのものを並べたのが<strong>リスト</strong>です。<code>[waltz, tango, rumba]</code> と書きます。空のリストは <code>[]</code> です。</p>
+<h2>頭と残り</h2>
+<p><code>[H|T]</code> と書くと、最初の 1 つ（頭）と、残りのリストに分かれます。</p>
+<figure class="zu"><svg viewBox="0 24 500 132" style="max-width:500px" role="img" aria-label="リストの、頭が waltz、残りが tango と rumba のリスト"><rect class="hako fuda" x="20" y="50" width="110" height="44" rx="6"/><text class="f" x="75" y="77">waltz</text><path class="sen" d="M130 72h30"/><rect class="hako" x="160" y="50" width="110" height="44" rx="6"/><text class="" x="215" y="77">tango</text><path class="sen" d="M270 72h30"/><rect class="hako" x="300" y="50" width="110" height="44" rx="6"/><text class="" x="355" y="77">rumba</text><path class="sen" d="M410 72h30"/><text x="455" y="77">[ ]</text><path class="sen" d="M20 112v8h110v-8M160 112v8h315v-8"/><text x="75" y="146">頭 H</text><text x="318" y="146">残り T（これもリスト）</text></svg><figcaption>[waltz, tango, rumba] を [H|T] に分けたところ</figcaption></figure>
+<pre class="gamen" tabindex="0"><i>?- </i><b>[waltz, tango, rumba] = [H|T].</b>
+H = waltz,
+T = [tango, rumba].
+<i>?- </i><b>[waltz] = [H|T].</b>
+H = waltz,
+T = [].
+<i>?- </i><b>[] = [H|T].</b>
+false.
+<i>?- </i><b>[A, B|T] = [1, 2, 3, 4].</b>
+A = 1,
+B = 2,
+T = [3, 4].</pre>
+<p><code>|</code> の右は、<strong>いつもリスト</strong>です。1 つしかないリストの残りは <code>[]</code> です。ここでも <code>=</code> は、形を合わせているだけです。</p>
+<h2>1 つずつ見る</h2>
+<p>リストは「1 つと、残り」でできているので、再帰とぴったり合います。</p>
+<pre class="prolog" tabindex="0"><code>hairu(X, [X|_]).
+hairu(X, [_|T]) :- hairu(X, T).
+
+kosuu([], 0).
+kosuu([_|T], N) :- kosuu(T, M), N is M + 1.</code></pre>
+<ul><li><code>hairu</code>: 最初の 1 つなら、入っている。そうでなくても、残りに入っていれば、入っている</li><li><code>kosuu</code>: 空なら 0 個。そうでなければ、残りの個数に 1 をたす（<code>is</code> は計算です。<a href="09-keisan.html">9 章</a>で学びます）</li></ul>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hairu(tango, [waltz, tango, rumba]).</b>
+true .
+<i>?- </i><b>hairu(X, [waltz, tango]).</b>
+X = waltz <b>;</b>
+X = tango <b>;</b>
+false.
+<i>?- </i><b>kosuu([waltz, tango, rumba], N).</b>
+N = 3.</pre>
+<p><code>hairu</code> は「入っているか」を調べるだけでなく、<strong>中身を 1 つずつ取り出す</strong>のにも使えます。</p>
+<h2>新しいリストを作る</h2>
+<p>答えの方も <code>[H|T]</code> の形で書くと、1 つずつ組み立てられます。</p>
+<pre class="prolog" tabindex="0"><code>nedan(ramen, 900).
+nedan(soba, 700).
+nedan(curry, 850).
+
+nedan_hyou([], []).
+nedan_hyou([H|T], [N|Ns]) :- nedan(H, N), nedan_hyou(T, Ns).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>nedan_hyou([soba, ramen], L).</b>
+L = [700, 900].
+<i>?- </i><b>nedan_hyou(L, [850, 700]).</b>
+L = [curry, soba].</pre>
+<p>「品物のリスト」と「値段のリスト」の関係を書いたので、値段から品物へ、逆にも聞けました。</p>
+<h2>選んで残す</h2>
+<p>条件に合うものだけを残すときは、「残す」と「残さない」の規則を分けます。</p>
+<pre class="prolog" tabindex="0"><code>yasui([], []).
+yasui([H|T], [H|R]) :- nedan(H, N), N &lt; 800, yasui(T, R).
+yasui([H|T], R)     :- nedan(H, N), N &gt;= 800, yasui(T, R).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>yasui([ramen, soba, curry, soba], L).</b>
+L = [soba, soba] <b>;</b>
+false.</pre>
+<p>2 つの規則の条件が、<strong>同時に成り立たない</strong>ようにしておくのが大切です。<code>N &gt;= 800</code> を書き忘れると、<code>;</code> を押したときに、安いものを落としたまちがいの答えが出ます。</p>
+<h2>リストを書くときの形</h2>
+<div class="scroll"><table><thead><tr><th scope="col">すること</th><th scope="col">終わり</th><th scope="col">くり返し</th></tr></thead><tbody><tr><td>調べる</td><td>見つけた、または <code>[]</code></td><td><code>[_|T]</code> の残りを調べる</td></tr><tr><td>数える</td><td><code>[]</code> なら 0</td><td>残りの答えに足す</td></tr><tr><td>作りかえる</td><td><code>[]</code> なら <code>[]</code></td><td><code>[H|T]</code> から <code>[H2|T2]</code> を作る</td></tr><tr><td>選ぶ</td><td><code>[]</code> なら <code>[]</code></td><td>残す規則と、残さない規則</td></tr></tbody></table></div>
+<p>迷ったら、この 4 つのどれに近いかを考えます。</p>
+<h2>練習</h2>
+<ol><li><code>saigo(L, X)</code>（L の最後が X）</li><li><code>nibai(L, M)</code>（それぞれを 2 回ずつ並べる。<code>[a,b]</code> なら <code>[a,a,b,b]</code>）</li><li><code>tonariau(X, Y, L)</code>（X のすぐ右が Y）</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>saigo([X], X).
+saigo([_|T], X) :- saigo(T, X).
+
+nibai([], []).
+nibai([H|T], [H, H|R]) :- nibai(T, R).
+
+tonariau(X, Y, [X, Y|_]).
+tonariau(X, Y, [_|T]) :- tonariau(X, Y, T).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>saigo([waltz, tango, rumba], X).</b>
+X = rumba .
+<i>?- </i><b>nibai([a, b], M).</b>
+M = [a, a, b, b].
+<i>?- </i><b>nibai(L, [c, c, d, d]).</b>
+L = [c, d].
+<i>?- </i><b>tonariau(tango, Y, [waltz, tango, rumba]).</b>
+Y = rumba .</pre></details><p class="save"><a class="btn" href="rei/07-list.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="06-saiki.html"><small>前の章</small>再帰</a><a class="tsugi" href="08-list-dougu.html"><small>つぎの章</small>リストの道具</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

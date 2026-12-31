@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作ってためす — やさしい Prolog</title><meta name="description" content="覆面算、クイーン、推理"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html" aria-current=page><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html" aria-current=page><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">応用　18 章</p><h1>作ってためす</h1>
+<p>答えになりそうなものを作り、条件に合うかためす。だめなら、後もどりして、つぎを作る。Prolog のパズルの、いちばん基本の形です。</p>
+<h2>覆面算</h2>
+<p>同じ文字には、同じ数字が入ります。ちがう文字には、ちがう数字が入ります。いちばん左の数字は 0 ではありません。</p>
+<pre class="text" tabindex="0"><code>    H A N A
++   H A N A
+-----------
+  D A N C E</code></pre>
+<p>花と花で、ダンスになりました。まず、すなおに書きます。</p>
+<pre class="prolog" tabindex="0"><code>erabu([], _).
+erabu([X|Xs], L) :- select(X, L, R), erabu(Xs, R).
+
+kotae1([H, A, N, D, C, E]) :-
+    erabu([H, A, N, D, C, E], [0,1,2,3,4,5,6,7,8,9]),
+    H &gt; 0, D &gt; 0,
+    2 * (1000*H + 100*A + 10*N + A) =:=
+        10000*D + 1000*A + 100*N + 10*C + E.</code></pre>
+<p><code>select</code> で数字を 1 つずつ取ると、残りから、つぎを取ります。だから、同じ数字を 2 回使いません。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kotae1([H, A, N, D, C, E]).</b>
+H = 6,
+A = 2,
+N = 5,
+D = 1,
+C = 0,
+E = 4 <b>;</b>
+false.</pre>
+<p>答えは 6252 + 6252 = 12504 の 1 通りだけです。</p>
+<h2>早くためす</h2>
+<p><code>kotae1</code> は、6 つの数字を全部決めてから、まとめてためしました。最大で 15 万通りも作ります。</p>
+<p>右のけたから順に決めれば、だめな組を早く捨てられます。</p>
+<pre class="prolog" tabindex="0"><code>kotae2([H, A, N, D, C, E]) :-
+    L0 = [0,1,2,3,4,5,6,7,8,9],
+    select(A, L0, L1),
+    E is (A + A) mod 10, K1 is (A + A) // 10,
+    select(E, L1, L2),
+    select(N, L2, L3),
+    C is (N + N + K1) mod 10, K2 is (N + N + K1) // 10,
+    select(C, L3, L4),
+    N =:= (A + A + K2) mod 10, K3 is (A + A + K2) // 10,
+    select(H, L4, L5), H &gt; 0,
+    A =:= (H + H + K3) mod 10,
+    D is (H + H + K3) // 10, D &gt; 0,
+    select(D, L5, _).
+
+kaisuu(G, N) :-
+    statistics(inferences, A), once(G), statistics(inferences, B),
+    N is B - A.</code></pre>
+<p><code>K1</code> から <code>K3</code> は、くり上がりです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kotae2([H, A, N, D, C, E]).</b>
+H = 6,
+A = 2,
+N = 5,
+D = 1,
+C = 0,
+E = 4 <b>;</b>
+false.
+<i>?- </i><b>kaisuu(kotae1(_), N1), kaisuu(kotae2(_), N2).</b>
+N1 = 503817,
+N2 = 191.</pre>
+<p>手間が、けたちがいにへりました。<strong>作り終わってからためすのではなく、作りながらためす。</strong> これがこつです。</p>
+<h2>クイーンのパズル</h2>
+<p>チェスのクイーンは、たて・横・ななめに、どこまでも進めます。N × N の盤に、N 個のクイーンを、たがいに取れないように置きます。</p>
+<p>i 番目の数を「i 列目のクイーンが、何行目にいるか」とします。<code>[2,4,1,3]</code> のような並べかえなら、たてと横は、はじめから重なりません。ななめだけを調べます。</p>
+<pre class="prolog" tabindex="0"><code>queen(N, Q) :- numlist(1, N, L), oku(L, [], Q).
+
+oku([], Q, Q).
+oku(L, Oita, Q) :-
+    select(X, L, R),
+    anzen(X, 1, Oita),
+    oku(R, [X|Oita], Q).
+
+anzen(_, _, []).
+anzen(X, D, [Y|T]) :- abs(X - Y) =\= D, E is D + 1, anzen(X, E, T).</code></pre>
+<p><code>anzen</code> は、1 つ置くたびに、もう置いたものとくらべます。<code>D</code> は、何列はなれているかです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>queen(4, Q).</b>
+Q = [3, 1, 4, 2] <b>;</b>
+Q = [2, 4, 1, 3] .
+<i>?- </i><b>queen(3, Q).</b>
+false.
+<i>?- </i><b>queen(8, Q).</b>
+Q = [4, 2, 7, 3, 6, 8, 5, 1] .
+<i>?- </i><b>aggregate_all(count, queen(8, _), N).</b>
+N = 92.</pre>
+<h2>だれが、いつ、何を</h2>
+<p>4 人が、月・火・水・木に 1 人ずつ、ちがう種目を習います。</p>
+<ul><li>上原さんは、ワルツの人のつぎの日で、サンバを習う</li><li>ルンバは水曜日</li><li>大城さんは、タンゴの人より前の日</li><li>宮里さんは、ワルツではない</li><li>大城さんは、ワルツではない</li></ul>
+<p>表を、穴のあいたリストで作り、手がかりで穴をうめていきます。</p>
+<pre class="prolog" tabindex="0"><code><span class=memo>% h(名前, 種目) を、月火水木の順に並べる</span>
+nazo(L) :-
+    L = [_, _, h(_, rumba), _],
+    tonari(h(_, waltz), h(uehara, samba), L),
+    mae(h(oshiro, _), h(_, tango), L),
+    member(h(miyazato, S), L), S \= waltz,
+    member(h(aoki, _), L),
+    member(h(oshiro, O), L), O \= waltz.
+
+tonari(X, Y, L) :- append(_, [X, Y|_], L).
+mae(X, Y, L) :- append(_, [X|T], L), member(Y, T).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>nazo(L), print(L), nl.</b>
+[h(aoki,waltz),h(uehara,samba),h(oshiro,rumba),h(miyazato,tango)]
+L = [h(aoki, waltz), h(uehara, samba), h(oshiro, rumba), h(miyazato, tango)] <b>;</b>
+false.</pre>
+<p>手がかりが、ほとんどそのまま 1 行ずつになりました。<code>h(…)</code> の中の空の <code>_</code> は、あとの手がかりでうまっていきます。はじめに全部を決めなくてよいのが、単一化のよいところです。</p>
+<p>ただし、<code>S \= waltz</code> は、<code>S</code> が決まっていないと、正しく働きません（<a href="11-hitei.html">11 章</a>）。ここでは、ワルツ・ルンバ・タンゴ・サンバの場所が、もう決まったあとなので大丈夫です。</p>
+<h2>練習</h2>
+<ol><li><code>TAKO + TAKO = KAWA</code>（たことたこで、川）を、<code>kotae1</code> の形で解いてください</li><li>1 から 6 までの数を 1 回ずつ使い、<code>AB × C = DEF</code> になるものを全部さがしてください</li></ol>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>tako([T, A, K, O, W]) :-
+    erabu([T, A, K, O, W], [0,1,2,3,4,5,6,7,8,9]),
+    T &gt; 0, K &gt; 0,
+    2 * (1000*T + 100*A + 10*K + O) =:= 1000*K + 100*A + 10*W + A.
+
+kakezan(X, C, Y) :-
+    erabu([A, B, C, D, E, F], [1,2,3,4,5,6]),
+    X is 10*A + B, Y is 100*D + 10*E + F,
+    X * C =:= Y.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>tako([T, A, K, O, W]).</b>
+T = 2,
+A = 0,
+K = 4,
+O = 5,
+W = 9 <b>;</b>
+false.
+<i>?- </i><b>findall(X*C=Y, kakezan(X, C, Y), L).</b>
+L = [54*3=162].</pre></details><p class="save"><a class="btn" href="rei/18-tamesu.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="17-tejun.html"><small>前の章</small>手順のパズル</a><a class="tsugi" href="19-seiyaku.html"><small>つぎの章</small>制約で解く</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

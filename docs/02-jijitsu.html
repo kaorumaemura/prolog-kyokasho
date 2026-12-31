@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>事実と質問 — やさしい Prolog</title><meta name="description" content="知っていることを書いて、聞く"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html" aria-current=page><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html" aria-current=page><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html"><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">きほん　2 章</p><h1>事実と質問</h1>
+<p>Prolog のプログラムは、小さい文の集まりです。いちばん小さい文が<strong>事実</strong>です。</p>
+<h2>事実の形</h2>
+<p>ダンス教室のレッスンを書きます。</p>
+<pre class="prolog" tabindex="0"><code><span class=memo>% lesson(曜日, 種目, 先生, 何時から)</span>
+lesson(getsu, waltz, sato, 19).
+lesson(getsu, rumba, kinjo, 20).
+lesson(sui,   tango, sato, 19).
+lesson(sui,   waltz, higa, 20).
+lesson(kin,   rumba, kinjo, 19).</code></pre>
+<ul><li><code>lesson</code> は<strong>述語</strong>（じゅつご）の名前です。「〜は〜だ」の「だ」にあたります</li><li>かっこの中は<strong>引数</strong>（ひきすう）です。何番目が何かは、書く人が決めます。<code>%</code> のうしろのメモに書いておくと、あとで助かります</li><li>引数が 4 つなので、この述語を <code>lesson/4</code> と書きます</li></ul>
+<p>名前は<strong>小文字</strong>で始めます。大文字で始めると、つぎに出てくる変数になってしまいます。</p>
+<h2>変数で聞く</h2>
+<p><strong>大文字</strong>で始まる名前は<strong>変数</strong>です。「だれか」「何か」のことです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(sui, S, T, J).</b>
+S = tango,
+T = sato,
+J = 19 <b>;</b>
+S = waltz,
+T = higa,
+J = 20.</pre>
+<p>1 つの答えで、<code>S</code> と <code>T</code> と <code>J</code> が同時に決まります。</p>
+<p>同じ事実から、いろいろな向きに聞けます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(D, _, kinjo, _).</b>
+D = getsu <b>;</b>
+D = kin.
+<i>?- </i><b>lesson(D, waltz, _, 20).</b>
+D = sui.</pre>
+<p><code>_</code> は「何でもよい」です。答えにも出ません。</p>
+<h2>「かつ」で聞く</h2>
+<p><code>,</code> は「かつ」です。「月曜と水曜の両方で教えている先生は？」と聞きます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(getsu, _, T, _), lesson(sui, _, T, _).</b>
+T = sato .</pre>
+<p>両方に同じ <code>T</code> を書いたのがこつです。1 つの質問の中では、<strong>同じ名前の変数には、同じものが入ります</strong>。</p>
+<p>大きさをくらべる条件も、<code>,</code> でつなげます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(D, S, T, J), J &gt;= 20.</b>
+D = getsu,
+S = rumba,
+T = kinjo,
+J = 20 <b>;</b>
+D = sui,
+S = waltz,
+T = higa,
+J = 20 .</pre>
+<h2>「または」で聞く</h2>
+<p><code>;</code> は「または」です。先に <code>(</code> と <code>)</code> でかこみます。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(D, S, _, 19), ( S = waltz ; S = tango ).</b>
+D = getsu,
+S = waltz <b>;</b>
+D = sui,
+S = tango .</pre>
+<h2><code>false</code> の本当の意味</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(do, waltz, sato, 19).</b>
+false.</pre>
+<p><code>false</code> は「うそ」というより、「<strong>書いてあることからは、そうだと言えない</strong>」です。土曜のレッスンが本当はあっても、書いていなければ <code>false</code> になります。この考え方は、<a href="11-hitei.html">否定の章</a>で大切になります。</p>
+<h2>練習</h2>
+<p>つぎのことを質問にしてください。</p>
+<ol><li>金城先生（<code>kinjo</code>）が教える種目</li><li>ルンバのある曜日と時刻</li><li>同じ曜日に、19 時と 20 時の両方のレッスンがある曜日</li></ol>
+<details class="kotae"><summary>答えを見る</summary><p>1 では、同じ <code>rumba</code> が 2 回出ます。事実が 2 つあって、どちらからも答えられるからです。</p>
+<pre class="gamen" tabindex="0"><i>?- </i><b>lesson(_, S, kinjo, _).</b>
+S = rumba <b>;</b>
+S = rumba.
+<i>?- </i><b>lesson(D, rumba, _, J).</b>
+D = getsu,
+J = 20 <b>;</b>
+D = kin,
+J = 19.
+<i>?- </i><b>lesson(D, _, _, 19), lesson(D, _, _, 20).</b>
+D = getsu <b>;</b>
+D = sui <b>;</b>
+false.</pre></details><p class="save"><a class="btn" href="rei/02-jijitsu.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="01-hajimeru.html"><small>前の章</small>はじめる</a><a class="tsugi" href="03-kisoku.html"><small>つぎの章</small>規則</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>

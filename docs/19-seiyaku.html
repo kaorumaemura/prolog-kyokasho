@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制約で解く — やさしい Prolog</title><meta name="description" content="時間割と、いちばんよい買い物"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="in"><a class="na" href="index.html">やさしい Prolog</a><details class="mokuji"><summary>目次</summary><nav aria-label="目次（せまい画面）"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html" aria-current=page><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav></details></div></header>
+<div class="hon"><nav class="yoko" aria-label="目次"><p>きほん</p><ol><li><a href="01-hajimeru.html"><span>1</span>はじめる</a></li><li><a href="02-jijitsu.html"><span>2</span>事実と質問</a></li><li><a href="03-kisoku.html"><span>3</span>規則</a></li><li><a href="04-tanitsuka.html"><span>4</span>項と単一化</a></li><li><a href="05-atomodori.html"><span>5</span>後もどり（バックトラック）</a></li><li><a href="06-saiki.html"><span>6</span>再帰</a></li><li><a href="07-list.html"><span>7</span>リスト</a></li><li><a href="08-list-dougu.html"><span>8</span>リストの道具</a></li><li><a href="09-keisan.html"><span>9</span>計算</a></li></ol><p>道具</p><ol><li><a href="10-cut.html"><span>10</span>カット</a></li><li><a href="11-hitei.html"><span>11</span>否定</a></li><li><a href="12-atsumeru.html"><span>12</span>答えを集める</a></li><li><a href="13-kaku.html"><span>13</span>おぼえる・書き出す</a></li><li><a href="14-imi.html"><span>14</span>意味と動き</a></li><li><a href="15-machigai.html"><span>15</span>まちがいを見つける</a></li></ol><p>応用</p><ol><li><a href="16-michi.html"><span>16</span>道さがし</a></li><li><a href="17-tejun.html"><span>17</span>手順のパズル</a></li><li><a href="18-tamesu.html"><span>18</span>作ってためす</a></li><li><a href="19-seiyaku.html" aria-current=page><span>19</span>制約で解く</a></li><li><a href="20-bun.html"><span>20</span>文を読む</a></li><li><a href="21-senmonka.html"><span>21</span>小さな専門家</a></li></ol><p>付録</p><ol><li><a href="22-hayami.html"><span>付</span>早見表</a></li><li><a href="23-shiryou.html"><span>付</span>資料</a></li></ol></nav><main id="main"><p class="bu">応用　19 章</p><h1>制約で解く</h1>
+<p>前の章では、数字を入れてから、ためしました。<strong>制約</strong>（せいやく）は、順番が逆です。先に決まりを全部書き、合わない値を消してから、さがします。</p>
+<pre class="prolog" tabindex="0"><code>:- use_module(library(clpfd)).</code></pre>
+<p><code>clpfd</code> は、整数の制約の道具箱です。</p>
+<h2>答えを急がない</h2>
+<pre class="gamen" tabindex="0"><i>?- </i><b>X in 1..10, 2 * X #&gt; 15.</b>
+X in 8..10.
+<i>?- </i><b>X in 1..10, Y in 1..10, X + Y #= 19.</b>
+X in 9..10,
+X+Y#=19,
+Y in 9..10.
+<i>?- </i><b>X in 1..10, X * X #= 49.</b>
+X = 7.</pre>
+<p><code>X in 8..10</code> は、「8 から 10 のどれか」という意味です。1 つに決まらなくても、せばめられるところまで、せばめました。3 つ目は、7 に決まりました。</p>
+<div class="scroll"><table><thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead><tbody><tr><td><code>X #= Y</code>・<code>X #\= Y</code></td><td>等しい・ちがう</td></tr><tr><td><code>X #&lt; Y</code>・<code>X #=&lt; Y</code></td><td>小さい・以下</td></tr><tr><td><code>X in 1..9</code>・<code>[X, Y] ins 1..9</code></td><td>値の範囲</td></tr><tr><td><code>all_distinct(L)</code></td><td>全部ちがう</td></tr><tr><td><code>sum(L, #=, S)</code></td><td>合計が S</td></tr><tr><td><code>label(L)</code></td><td>残った値を、本当に入れてみる</td></tr></tbody></table></div>
+<h2>いつも 3 段で書く</h2>
+<p>つるとかめが合わせて 20 ひき、足が 56 本です。</p>
+<pre class="prolog" tabindex="0"><code>tsurukame(Atama, Ashi, Tsuru, Kame) :-
+    [Tsuru, Kame] ins 0..Atama,         <span class=memo>% 1 範囲</span>
+    Tsuru + Kame #= Atama,              <span class=memo>% 2 決まり</span>
+    2 * Tsuru + 4 * Kame #= Ashi,
+    label([Tsuru, Kame]).               <span class=memo>% 3 さがす</span></code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>tsurukame(20, 56, T, K).</b>
+T = 12,
+K = 8.
+<i>?- </i><b>tsurukame(20, 57, T, K).</b>
+false.</pre>
+<p><code>label</code> は最後に書きます。先に書くと、決まりがはたらく前に、全部の値をためすことになります。</p>
+<h2>覆面算、もう一度</h2>
+<pre class="prolog" tabindex="0"><code>hana([H, A, N, D, C, E]) :-
+    L = [H, A, N, D, C, E],
+    L ins 0..9,
+    all_distinct(L),
+    H #\= 0, D #\= 0,
+    2 * (1000*H + 100*A + 10*N + A) #=
+        10000*D + 1000*A + 100*N + 10*C + E,
+    label(L).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>hana([H, A, N, D, C, E]).</b>
+H = 6,
+A = 2,
+N = 5,
+D = 1,
+C = 0,
+E = 4 .</pre>
+<p>くり上がりの工夫は、いりません。決まりを、そのまま書いただけです。</p>
+<h2>時間割を決める</h2>
+<p>ダンス教室の、5 つのレッスンの時間を決めます。時間は 1 時間目から 3 時間目まで、部屋は 2 つです。</p>
+<ul><li>佐藤先生は、ワルツとタンゴを教える</li><li>金城先生は、ルンバとサンバを教える</li><li>入門は、いちばんはじめ（1 時間目）</li><li>ワルツは、タンゴより前</li><li>ルンバのすぐつぎの時間が、サンバ</li><li>入門の人は、ワルツとルンバにも出たい</li></ul>
+<pre class="prolog" tabindex="0"><code>jikanwari([nyumon-N, waltz-W, tango-T, rumba-R, samba-S]) :-
+    L = [N, W, T, R, S],
+    L ins 1..3,
+    N #= 1,
+    W #&lt; T,                       <span class=memo>% 佐藤先生。前後が決まれば、重ならない</span>
+    S #= R + 1,                   <span class=memo>% 金城先生</span>
+    all_distinct([N, W, R]),      <span class=memo>% 入門の人</span>
+    heya(L),
+    label(L).
+
+<span class=memo>% 同じ時間に、2 つまで</span>
+heya(L) :- global_cardinality(L, [1-A, 2-B, 3-C]), [A, B, C] ins 0..2.</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>jikanwari(L).</b>
+false.</pre>
+<p>答えは 1 つも出ませんでした。決まりが、きびしすぎます。<code>N</code> が 1、<code>T</code> と <code>S</code> は前に別のレッスンがいるので、<code>W</code> と <code>R</code> は 2 時間目までに入らなければなりません。でも、入門と合わせて 3 つを、2 つの時間に入れることはできません。</p>
+<p>これも大切な答えです。ルンバに出るのをあきらめてもらいます。</p>
+<pre class="prolog" tabindex="0"><code>jikanwari2([nyumon-N, waltz-W, tango-T, rumba-R, samba-S]) :-
+    L = [N, W, T, R, S],
+    L ins 1..3,
+    N #= 1,
+    W #&lt; T,
+    S #= R + 1,
+    N #\= W,
+    heya(L),
+    label(L).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>jikanwari2(L).</b>
+L = [nyumon-1, waltz-2, tango-3, rumba-1, samba-2] <b>;</b>
+L = [nyumon-1, waltz-2, tango-3, rumba-2, samba-3].</pre>
+<p>解けないときは、決まりを 1 つずつ外してみると、どれとどれがぶつかっているかが分かります。</p>
+<h2>いちばんよい答え</h2>
+<p>1000 円で、値打ちの合計がいちばん高くなるように、部品を買います。</p>
+<div class="scroll"><table><thead><tr><th scope="col">部品</th><th scope="col">値段</th><th scope="col">値打ち</th></tr></thead><tbody><tr><td>マイコン</td><td>400</td><td>7</td></tr><tr><td>液晶</td><td>500</td><td>8</td></tr><tr><td>モーター</td><td>350</td><td>5</td></tr><tr><td>ブザー</td><td>100</td><td>2</td></tr><tr><td>LED</td><td>50</td><td>1</td></tr></tbody></table></div>
+<pre class="prolog" tabindex="0"><code>kau(L, V) :-
+    L = [Maikon, Ekishou, Motor, Buzzer, Led],
+    L ins 0..1,
+    400*Maikon + 500*Ekishou + 350*Motor + 100*Buzzer + 50*Led #=&lt; 1000,
+    V #= 7*Maikon + 8*Ekishou + 5*Motor + 2*Buzzer + 1*Led,
+    once(labeling([max(V)], L)).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>kau(L, V).</b>
+L = [1, 1, 0, 1, 0],
+V = 17.</pre>
+<p><code>labeling([max(V)], L)</code> は、V が大きくなる答えから出します。1 が「買う」、0 が「買わない」です。</p>
+<h2>大きいクイーン</h2>
+<pre class="prolog" tabindex="0"><code>queen(N, Q) :-
+    length(Q, N),
+    Q ins 1..N,
+    all_distinct(Q),
+    naname(Q),
+    labeling([ff], Q).
+
+naname([]).
+naname([X|T]) :- chigau(X, T, 1), naname(T).
+
+chigau(_, [], _).
+chigau(X, [Y|T], D) :- abs(X - Y) #\= D, E is D + 1, chigau(X, T, E).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>queen(20, Q), print(Q), nl.</b>
+[1,3,5,14,17,4,16,7,12,18,15,19,6,10,20,11,8,2,13,9]
+Q = [1, 3, 5, 14, 17, 4, 16, 7, 12|...] .</pre>
+<p><code>ff</code> は、「残りの候補が、いちばん少ない変数から決める」という指定です。むずかしいところから決めると、だめな道に早く気づきます。</p>
+<p>前の章の <code>queen</code> とくらべました。28 個のクイーンの、はじめの答えが出るまでの時間です（同じパソコンで 1 回ずつ測りました）。</p>
+<div class="scroll"><table><thead><tr><th scope="col">書き方</th><th scope="col">時間</th></tr></thead><tbody><tr><td>前の章（置きながらためす）</td><td>約 39 秒</td></tr><tr><td>この章（制約）</td><td>約 0.03 秒</td></tr></tbody></table></div>
+<h2>練習</h2>
+<p>100 円玉・50 円玉・10 円玉を、合わせて 15 枚使って、ちょうど 500 円にします。どの玉も、1 枚は使います。</p>
+<details class="kotae"><summary>答えを見る</summary><pre class="prolog" tabindex="0"><code>kozeni([H, G, J]) :-
+    [H, G, J] ins 1..15,
+    H + G + J #= 15,
+    100*H + 50*G + 10*J #= 500,
+    label([H, G, J]).</code></pre>
+<pre class="gamen" tabindex="0"><i>?- </i><b>findall(L, kozeni(L), Ls).</b>
+Ls = [[3, 2, 10]].</pre>
+<p>1 通りだけです。100 円玉 3 枚、50 円玉 2 枚、10 円玉 10 枚です。</p></details><p class="save"><a class="btn" href="rei/19-seiyaku.pl" download>この章のプログラムを保存する</a></p><div class="pn"><a class="mae" href="18-tamesu.html"><small>前の章</small>作ってためす</a><a class="tsugi" href="20-bun.html"><small>つぎの章</small>文を読む</a></div></main></div>
+<footer><div class="in"><p>作った人: kaorumaemura。AI の Claude Code といっしょに作りました。例は SWI-Prolog 9.2.9 で動かして確かめています。<a href="23-shiryou.html">参考にした資料</a></p></div></footer>
+<script src="app.js"></script></body></html>
